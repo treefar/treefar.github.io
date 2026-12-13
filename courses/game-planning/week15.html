@@ -236,6 +236,13 @@
 #live #duel{top:389px}
 #live #duel button{padding:1px 9px}
 @media print{#live{display:none!important}.experiment .prompts{position:static}}
+#returnLab{position:absolute;top:9px;right:15px;z-index:12;font-size:15px;padding:4px 9px}
+.workshop h2{font-size:48px}
+.workshop .kv{grid-template-columns:224px 1fr;gap:10px 22px;margin:6px 0 12px}
+.workshop .kv dd{font-size:25px;line-height:1.45}
+.workshop .kv dt{font-size:23px;color:var(--grape-deep)}
+.workshop .take .lab-jump{font-size:17px;padding:4px 10px}
+@media print{#returnLab{display:none}}
 </style>
 </head>
 <body>
@@ -249,39 +256,43 @@
 <p class="cover-sub">12 月 18 日是期末報告前最後一次實體課。帶著期中投影片、原型與草稿，先玩《月泉反彈房》，再挑一個操作，讓企畫和遊戲一起改。</p>
     <div class="cover-meta"><span>第 15 週</span><span>授課：鄧樹遠</span><span>投影片 ＋ 下方講義</span></div>
   </section>
-<section class="slide"><div class="eyebrow">遊戲企畫 · 期末進度</div><h2>期末前的四個星期五</h2><div class="content"><dl class="kv"><dt>12/18 · 第 15 週</dt><dd>課堂整合企畫與原型，當場試玩、討論和確認修改方向。</dd><dt>12/25 · 第 16 週</dt><dd>行憲紀念日放假。自學參考：企畫修訂、授權與工具紀錄。</dd><dt>1/1 · 第 17 週</dt><dd>元旦放假。自學參考：切片再測、檔案與連結檢查。</dd><dt>1/8 · 第 18 週</dt><dd>期末報告，自願上台加 5 分，最高 100 分。當晚 23:59 前繳交。</dd></dl><div class="take"><b>進度提醒</b>兩個假日不必到課，無須另交作業。1 月 8 日再到課。</div></div></section><section class="slide"><div class="eyebrow">遊戲企畫 · 期末進度</div><h2>12 月 18 日｜90 分鐘實作</h2><div class="content"><dl class="kv"><dt>0～5 分鐘</dt><dd>打開期中原型與投影片，圈出一個想讓玩家記住的瞬間。</dd><dt>5～25 分鐘</dt><dd>一起玩《月泉反彈房》。每版約四分鐘，先猜、再試、最後決定留下什麼。</dd><dt>25～45 分鐘</dt><dd>回到自己的遊戲。交換試玩或自行檢查，找一個最影響操作的問題。</dd><dt>45～75 分鐘</dt><dd>比較兩種改法，先改一項再測。用八章對照表查出要同步更新的文字和圖。</dd><dt>75～90 分鐘</dt><dd>保存前後畫面與決策理由，安排下一輪試玩。</dd></dl><div class="take"><b>課堂提醒</b>左右鍵換頁。按 M 可選「反彈房」或「回到作品」。課堂探索與正式試玩分開記。</div></div></section>
+<section class="slide"><div class="eyebrow">遊戲企畫 · 期末進度</div><h2>期末前的四個星期五</h2><div class="content"><dl class="kv"><dt>12/18 · 第 15 週</dt><dd>課堂整合企畫與原型，當場試玩、討論和確認修改方向。</dd><dt>12/25 · 第 16 週</dt><dd>行憲紀念日放假。自學參考：企畫修訂、授權與工具紀錄。</dd><dt>1/1 · 第 17 週</dt><dd>元旦放假。自學參考：切片再測、檔案與連結檢查。</dd><dt>1/8 · 第 18 週</dt><dd>期末報告，自願上台加 5 分，最高 100 分。當晚 23:59 前繳交。</dd></dl><div class="take"><b>進度提醒</b>兩個假日不必到課，無須另交作業。1 月 8 日再到課。</div></div></section><section class="slide workshop"><div class="eyebrow">開場 · 0～10 分鐘</div><h2>今天只改一個讓玩家卡住的地方</h2><div class="content"><dl class="kv"><dt>0～10 分｜準備</dt><dd>開啟期中原型、投影片和草稿。備份原版，選一個玩家動作。</dd><dt>10～30 分｜帶玩</dt><dd>全班一起看五個版本。先猜、試一球、說一項取捨。</dd><dt>30～40 分｜寫規則</dt><dd>把反彈房的一個提示寫進企畫書第五章，再換成自己的例子。</dd><dt>40～75 分｜動手改</dt><dd>用 15 分鐘觀察原版，再用 20 分鐘改一處。</dd><dt>75～90 分｜驗證</dt><dd>10 分鐘再測，留 5 分鐘存檔、提問與安排下一步。</dd></dl><div class="take"><b>課堂路線</b>第 4～8 張帶玩，第 9～13 張實作。第 14 張起備查。按 M 可跳頁。</div></div></section>
 <section class="slide experiment" data-step="0">
- <div class="eyebrow">月泉反彈房　／　01 · 灰盒</div>
+ <div class="eyebrow">月泉反彈房　／　01 · 灰盒　｜　10～15 分鐘</div>
  <h2>先別解釋，看第一球往哪裡去</h2>
- <div class="prompts"><b>一起試</b><p>按住場內任一處，朝細長彈板瞄準，放開發射。先讓一位同學試一次。</p><b>問全班</b><p>他第一眼瞄準哪裡？他把方塊當成什麼？</p><b>設計取捨</b><p>先驗證反射規則，省下美術工時。若玩家分不清彈板和障礙，先別急著改難度。</p></div>
- <div class="lab-tip">請自己投一球。翻頁後可以重播同一個角度。</div></section>
+ <div class="prompts"><b>一起試</b><p>先猜哪裡會反彈。請一人按住瞄準，放開試一球。其他人看他先指向哪裡。</p><b>問全班</b><p>他第一眼瞄準哪裡？他把方塊當成什麼？</p><b>設計取捨</b><p>先驗證反射規則，省下美術工時。若玩家分不清彈板和障礙，先別急著改難度。</p></div>
+ <div class="lab-tip">不用等全班過關。卡住就按「示範球」，再往下一頁。</div></section>
 <section class="slide experiment" data-step="1">
- <div class="eyebrow">月泉反彈房　／　02 · 線索</div>
+ <div class="eyebrow">月泉反彈房　／　02 · 線索　｜　15～19 分鐘</div>
  <h2>提示要畫到哪裡才剛好？</h2>
  <div class="prompts"><b>一起試</b><p>先看新出現的點線，猜球碰牆後會往哪裡走。按 A、B 重播上一球。</p><b>問全班</b><p>如果把路線一路畫到出口，還需要判斷角度嗎？</p><b>設計取捨</b><p>用顏色分出物件，預測線只延伸到反彈後一小段。玩家看得懂方向，還要自己推算落點。</p></div>
- <div class="lab-tip">回到自己的作品，找一個能刪掉的提示。</div></section>
+ <div class="lab-tip">記住這條只畫一小段的預測線。等一下把它寫進企畫書。</div></section>
 <section class="slide experiment" data-step="2">
- <div class="eyebrow">月泉反彈房　／　03 · 聲音</div>
+ <div class="eyebrow">月泉反彈房　／　03 · 聲音　｜　19～22 分鐘</div>
  <h2>閉上眼睛，能聽出反彈幾次嗎？</h2>
- <div class="prompts"><b>一起試</b><p>切到房間 3，按「示範球」。請同學背對畫面聽，再用下方兩個版本比較。</p><b>問全班</b><p>哪一聲是第二次碰板？只聽聲音能分辨過關和失敗嗎？</p><b>設計取捨</b><p>第二次反彈提高音高，幫助辨認次序。若所有事件都很響，關鍵訊息反而會被蓋住。</p></div>
- <div class="lab-tip">換房會清除上一球。沒有試投時，兩版都用同一顆示範球。</div></section>
+ <div class="prompts"><b>一起試</b><p>切到房間 3。按 A 聽原版，再按 B 數碰板聲。每次等球停下再切換。</p><b>問全班</b><p>第二次碰板的聲音，和第一次差在哪裡？</p><b>設計取捨</b><p>第二次反彈提高音高，幫助辨認次序。若所有事件都很響，關鍵訊息反而會被蓋住。</p></div>
+ <div class="lab-tip">換房後，A、B 都用示範球。若教室沒有聲音，直接看下一張。</div></section>
 <section class="slide experiment" data-step="3">
- <div class="eyebrow">月泉反彈房　／　04 · 撞擊</div>
+ <div class="eyebrow">月泉反彈房　／　04 · 撞擊　｜　22～26 分鐘</div>
  <h2>接觸更有力，還跟得上球嗎？</h2>
  <div class="prompts"><b>一起試</b><p>留在房間 3，輪流播放聲音版與撞擊版。視線跟著第二次反彈後的球走。</p><b>問全班</b><p>哪一版更容易抓到接觸瞬間？哪一版比較容易看丟球？</p><b>設計取捨</b><p>碰板時停 55 毫秒，再加震動和亮點。路線相同，節奏卻變了。若搶走視線，先減少震動。</p></div>
- <div class="lab-tip">這次同時改了三項。要找出原因，另開遊戲，逐一關掉效果。</div></section>
+ <div class="lab-tip">三項一起改，還不能確定哪一項有效。課後可另開遊戲逐一比較。</div></section>
 <section class="slide experiment" data-step="4">
- <div class="eyebrow">月泉反彈房　／　05 · 切片</div>
+ <div class="eyebrow">月泉反彈房　／　05 · 切片　｜　26～30 分鐘</div>
  <h2>換上場景後，第一眼還看得到出口嗎？</h2>
- <div class="prompts"><b>一起試</b><p>切回房間 1，比較兩版的彈板和出口。再換到房間 3，試一次失敗、重來和過關。</p><b>問全班</b><p>月牙、燈光和傳送門，哪一個最先吸引你？</p><b>設計取捨</b><p>場景帶來氣氛，也會搶走注意力。先保住彈板和出口的辨識度，再考慮多做一關。</p></div>
- <div class="lab-tip">把同一套碰撞、音效和重玩流程搬到下一間房，哪些工作可以省下？</div></section>
-<section class="slide"><div class="eyebrow">回到作品</div><h2>換你的原型，只挑一個瞬間</h2><div class="content"><dl class="kv"><dt>先關掉解說</dt><dd>打開期中那一版，請同學試玩。單人也可以先照操作說明走一遍。</dd><dt>記下動作</dt><dd>「他在門前連按三次」是觀察。「他不知道門能開」還要問過才知道。</dd><dt>比較兩種改法</dt><dd>加箭頭，或讓門把在靠近時亮起？想保留探索感，就先試局部亮起。</dd><dt>先定再測方法</dt><dd>固定起點和任務，只改門把。記下首次找到入口的人數和是否需要提示。</dd></dl><div class="take"><b>現在動手</b>把門換成你作品中的一個操作。保留原版，先寫下你預期玩家會改變的行為。</div></div></section>
+ <div class="prompts"><b>一起試</b><p>留在房間 3。按 A、B 各看一球，指出你最先注意到的物件。</p><b>問全班</b><p>月牙、燈光和傳送門，哪一個最先吸引你？</p><b>設計取捨</b><p>場景帶來氣氛，也會搶走注意力。先保住彈板和出口的辨識度，再考慮多做一關。</p></div>
+ <div class="lab-tip">回想第 5 張。企畫書只寫「提示清楚」，實作的人知道線要畫多長嗎？</div></section>
+<section class="slide workshop"><div class="eyebrow">30～40 分鐘 · 從反彈房到企畫書</div><h2>第五章怎麼寫？先改「提示清楚」這句話</h2><div class="content"><dl class="kv"><dt>原稿</dt><dd>「瞄準時給清楚的提示。」畫到第一面牆，還是一路畫到出口？</dd><dt>設計取捨</dt><dd>想讓玩家看懂反射方向，又想留一點猜落點的樂趣。選短線，捨棄全程預告。</dd><dt>第五章改寫</dt><dd>按住瞄準時，點線畫到第一次碰撞。若碰到彈板，沿反射方向再畫最多 135 單位，遇障礙就停。放開發射。</dd><dt>怎麼檢查</dt><dd>先問玩家球會往哪邊彈，再讓他發射。記下預測方向和實際方向是否一致。</dd></dl><div class="take"><b>換你寫</b>還沒寫第五章也可以從一句話開始。「當玩家＿＿，遊戲就＿＿」。</div></div></section>
+<section class="slide workshop"><div class="eyebrow">40～55 分鐘 · 先玩原版</div><h2>換你的原型，只挑一個瞬間</h2><div class="content"><dl class="kv"><dt>先定任務 · 3 分</dt><dd>挑一個動作，例如找到出口。先寫下預期行為，保留原版畫面。</dd><dt>觀察操作 · 7 分</dt><dd>兩人輪流試玩，先不提示。個人可照企畫操作，記下文字和實作不同之處。</dd><dt>描述事實 · 5 分</dt><dd>「他在門前連按三次」是觀察。「他不知道門能開」是推測，先問再判斷。</dd><dt>先留一題</dt><dd>讓門把亮起，玩家能不能在沒有提示時找到入口？</dd></dl><div class="take"><b>原型打不開</b>用期中截圖標出玩家要做的動作。先比對兩個畫面，後續再補實機測試。</div></div></section>
+<section class="slide workshop"><div class="eyebrow">55～75 分鐘 · 改一個地方</div><h2>先選一個改法，其他條件先不動</h2><div class="content"><dl class="kv"><dt>比較 · 5 分</dt><dd>工具建議加箭頭，也可以只讓門把亮起。想保留找路的樂趣，先選第二種。</dd><dt>動手 · 12 分</dt><dd>固定房間、起點和操作，只改門把亮度。來不及改程式，就在截圖上做兩版。</dd><dt>同步 · 3 分</dt><dd>第五章補一句「角色靠近木門時，門把亮起，離開後恢復」。標清楚已完成或待實作。</dd></dl><div class="take"><b>範圍先縮小</b>只看與這次修改有關的章節。若碰到定位或工時，再查第一章或第八章。</div></div></section>
+<section class="slide workshop"><div class="eyebrow">75～85 分鐘 · 再測</div><h2>改完以後，玩家的動作有變嗎？</h2><div class="content"><dl class="kv"><dt>同一個任務</dt><dd>回到相同起點，沿用第一次的說法。先不要告訴玩家哪裡改了。</dd><dt>記一個結果</dt><dd>例如記下玩家第一個靠近的物件。若同一人已記得路線，註明可能的熟練影響。</dd><dt>證據到哪裡</dt><dd>自己測只能確認操作與規則。看截圖只能觀察視線或選擇，手感要等能玩時再測。</dd><dt>下一步</dt><dd>有改善就保留，沒改善就換一個假設。還沒測到的部分寫「待測」。</dd></dl><div class="take"><b>分開記錄</b>課堂探索不計入正式試玩。期末請找 7 位初次接觸的目標玩家，不足時說明人數和限制。</div></div></section>
+<section class="slide workshop"><div class="eyebrow">85～90 分鐘 · 收尾與緩衝</div><h2>下課前，留下這次決定</h2><div class="content"><dl class="kv"><dt>一張前後對照</dt><dd>把原版和修改版並排，標出改了哪裡。若只做到草圖，註明「預計修改」。</dd><dt>一句理由</dt><dd>我想讓玩家＿＿，所以選了＿＿，捨棄＿＿。測到的結果是＿＿。</dd><dt>一個下一步</dt><dd>存檔，寫下還要找誰、測哪個動作。未完成的修改留到下一次實作。</dd></dl><div class="take"><b>今天到這裡</b>這份紀錄可用於期末，不必另交。<button class="lab-jump" data-jump="14">查企畫書</button>　<a href="week17.html#notes" target="_blank" rel="noopener">期末規格</a></div></div></section>
 
 
   <!-- 2 本週地圖 -->
   <section class="slide">
     <div class="eyebrow">Week 15 · 本週地圖</div>
-<h2>帶著試玩問題，查核這五項</h2>
+<h2>備查｜企畫書的五個主題</h2>
     <div class="content">
       <div class="cards c5">
         <div class="card pink"><span class="who">Part 1</span><h3>八章的結構</h3><p class="sub">哪一章放哪</p></div>
@@ -656,8 +667,8 @@
   </section>
 
   <!-- 25 收尾 -->
-  <section class="slide"><div class="eyebrow">回到作品</div><h2>把今天的改動放進期末作品</h2><div class="content"><dl class="kv"><dt>企畫書</dt><dd>更新第五章的操作、觸發條件與回饋。回看第一章賣點和第八章風險是否仍吻合。</dd><dt>投影片</dt><dd>同一個畫面並排放期中與期末版本。標出原本的問題、選擇的做法和玩家反應。</dd><dt>可玩切片</dt><dd>從進場玩到結束，再試失敗、重來。換台電腦確認連結與操作說明都能用。</dd><dt>下一輪</dt><dd>把今天的修改當作一項決策。期末至少三項，其中一項說明工具或 AI 的取捨。</dd></dl><div class="take"><b>紀錄放一處</b>決策和試玩紀錄併入企畫書或投影片，免另交。<a href="week17.html#notes" target="_blank" rel="noopener">查看期末規格</a></div></div></section>
-<section class="slide"><div class="eyebrow">回到作品</div><h2>下課前，說清楚下一次要驗證什麼</h2><div class="content"><dl class="kv"><dt>原先的預期</dt><dd>我希望玩家＿＿。實際試玩時，我看到＿＿。</dd><dt>自己的判斷</dt><dd>工具建議＿＿。我保留／修改／捨棄它，因為＿＿。</dd><dt>改完再測</dt><dd>我只改了＿＿。改前＿＿人中有＿＿人做到，改後＿＿人中有＿＿人做到。</dd><dt>延伸或停下</dt><dd>如果沒改善，下一步要查什麼？若換一關，哪些規則與回饋能直接沿用？</dd></dl><div class="take"><b>正式試玩</b>找 7 位初次接觸的目標玩家。不足就寫人數與限制。再測若是同一批人，註明熟練的影響。</div></div></section>
+  <section class="slide"><div class="eyebrow">回到作品</div><h2>備查｜把改動放進期末作品</h2><div class="content"><dl class="kv"><dt>企畫書</dt><dd>更新第五章的操作、觸發條件與回饋。回看第一章賣點和第八章風險是否仍吻合。</dd><dt>投影片</dt><dd>同一個畫面並排放期中與期末版本。標出原本的問題、選擇的做法和玩家反應。</dd><dt>可玩切片</dt><dd>從進場玩到結束，再試失敗、重來。換台電腦確認連結與操作說明都能用。</dd><dt>下一輪</dt><dd>把今天的修改當作一項決策。期末至少三項，其中一項說明工具或 AI 的取捨。</dd></dl><div class="take"><b>紀錄放一處</b>決策和試玩紀錄併入企畫書或投影片，免另交。<a href="week17.html#notes" target="_blank" rel="noopener">查看期末規格</a></div></div></section>
+<section class="slide"><div class="eyebrow">回到作品</div><h2>備查｜設計決策與再測紀錄範例</h2><div class="content"><dl class="kv"><dt>原先的預期</dt><dd>我希望玩家＿＿。實際試玩時，我看到＿＿。</dd><dt>自己的判斷</dt><dd>工具建議＿＿。我保留／修改／捨棄它，因為＿＿。</dd><dt>改完再測</dt><dd>我只改了＿＿。改前＿＿人中有＿＿人做到，改後＿＿人中有＿＿人做到。</dd><dt>延伸或停下</dt><dd>如果沒改善，下一步要查什麼？若換一關，哪些規則與回饋能直接沿用？</dd></dl><div class="take"><b>正式試玩</b>找 7 位初次接觸的目標玩家。不足就寫人數與限制。再測若是同一批人，註明熟練的影響。</div></div></section>
 
   <!-- 26 資源彙整 -->
   <section class="slide">
@@ -692,6 +703,7 @@
   <div id="duel" aria-label="同角度比較"></div></div>
   </div></div>
 
+  <button hidden id="returnLab" class="lab-jump" data-jump="11">回到實作</button>
   <div class="hint">← → 換頁　M 目錄　N 講義　F 全螢幕</div>
   <div class="ctrl">
     <button id="prev" aria-label="上一張">‹</button>
@@ -715,11 +727,20 @@
   <div class="notes-head">
     <div class="eyebrow">Week 15 · 講義</div>
     <h2>企畫書撰寫一：組裝與統稿</h2>
-    <p>投影片講的是骨架，這裡放肉：八章的結構與篇幅、歷週資料的對應、公開範本與真實設計文件的原文、統稿的矛盾清單與三步驟、寫作要領的閱讀研究依據、自主檢核，以及交作業前的自我檢核。這週的出處是公開的 GDD 範本、Internet Archive 的原件與可用性研究的原文。</p>
+    <p>先用反彈房練習，把手上的操作寫成能檢查的規則。再用自己的原型試一次。後面的八章對照、文件範本與統稿清單可按需要查閱。</p>
   </div>
 
-  <section class="sec cyan"><span class="kicker">課堂帶玩 · 20 分鐘</span><h2>同一球，五個版本</h2><p>投影時從第 4 張開始。請同學先猜第一球會去哪裡，實際投一次，再用左右鍵翻頁。從第 5 張起按 A、B 比較前後版本，沒有試投時會用示範球。手機可<a href="bounce.html" target="_blank" rel="noopener">另開遊戲</a>同步操作。</p><p><button class="lab-jump" data-jump="4">從灰盒開始</button>　<button class="lab-jump" data-jump="9">回到自己的原型</button></p>
-<ol><li>灰盒　先看玩家試哪個動作，不急著解釋。</li><li>線索　指出反彈點後，還留下什麼判斷？</li><li>聲音　在第三房聽兩次碰板，分辨次序與結果。</li><li>撞擊　比較頓幀、震動和亮點，再到獨立版一次關一項。</li><li>切片　場景加入後，檢查重要線索和重玩流程。</li></ol><p>回到自己的原型，找一個玩家停住的地方。先保留舊版，只改一處再試。記下玩家行為與判斷依據，整理到原有期末作品中，無須另交。</p></section>
+  <section class="sec cyan"><span class="kicker">12 月 18 日 · 90 分鐘實作</span><h2>一個操作、一句規則、一次再測</h2>
+<p>上課用前 13 張。第 14 張起是企畫書備查資料，按 M 選主題。先打開期中原型和草稿，複製一份原版。全班看投影即可，不必等每人通關。</p>
+<p><button class="lab-jump" data-jump="4">10 分｜開始帶玩</button>　<button class="lab-jump" data-jump="9">30 分｜改寫規則</button>　<button class="lab-jump" data-jump="10">40 分｜回到原型</button></p>
+<h3>10～30 分鐘｜同一球，五個版本</h3>
+<p>第 4 張先試投一次。從第 5 張起，按 A 看前一版，等球停下再按 B 看本版。第 6 張換房間 3，後面沿用同一房間。換房後若未試投，兩版都用同一顆示範球。手機可<a href="bounce.html" target="_blank" rel="noopener">另開遊戲</a>。</p>
+<ol><li>灰盒 5 分鐘。觀察第一球指向哪裡。</li><li>線索 4 分鐘。預測線該畫到哪裡？把這個問題留給第五章。</li><li>聲音 3 分鐘。聽第二次碰板的音高。</li><li>撞擊 4 分鐘。頓幀有沒有影響追球？</li><li>切片 4 分鐘。場景會不會蓋過出口？</li></ol>
+<p><strong>若開檔慢了 10 分鐘</strong>，直接用示範球。保留灰盒 3 分、線索 4 分、切片 3 分，聲音與撞擊留作課後比較。第 30 分鐘切到第 9 張。</p>
+<h3>30～40 分鐘｜把觀察寫進第五章</h3>
+<p>「給清楚的提示」可以有很多種做法。若希望玩家看懂方向，也保留猜落點的空間，可寫成「按住時顯示到首次碰撞的點線，碰到彈板才沿反射方向延伸，最多 135 單位，遇障礙就停」。這裡用遊戲內的座標計算，整個房間寬 960 單位。換成自己的作品，也寫一句觸發條件與回饋。</p>
+<h3>40～90 分鐘｜換你的作品</h3><p>先用 15 分鐘觀察原版，再用 20 分鐘比較兩種改法、只改一項並更新第五章。接著用 10 分鐘重做同一個任務，最後 5 分鐘存下前後畫面、決策理由與待測項目。若只能用截圖比較，請把操作手感列為待測。</p>
+<p>課堂紀錄併入期末作品即可。正式試玩另依<a href="week17.html#notes">期末規格</a>進行。</p></section>
 <section class="sec"><h2>課堂試玩前的準備</h2><p>12 月 18 日到課請帶期中投影片、可玩原型與企畫草稿。試玩時記下玩家在哪裡停住，再決定要改哪一段。草稿與統稿檢查表自用，無須另交。</p><p><a href="week17.html#notes">期末規格與範例</a> · <a href="https://dtm.stu.edu.tw/mod/page/view.php?id=773333">公告與評分</a> · <a href="https://dtm.stu.edu.tw/mod/assign/view.php?id=773336">前往繳交</a></p></section><section class="sec cyan" id="practice"><span class="kicker">第 15 週 · 從原型到切片</span><h2>用試玩找出最該改的地方</h2><p>先看同學怎麼玩，再翻到對應章節。若他找不到可反彈的牆，先查對比和規則是否一致。</p><p><strong>帶到期末</strong>　課堂探索與正式試玩分開記。先修一項，再核對八章哪些地方要跟著變。</p><p><a href="slice.html#test">讀設計筆記</a>　<a href="bounce.html">試玩月泉反彈房</a>　<a href="slice.html#map">十八週成果對照</a></p></section>
 
 <section class="sec">
@@ -876,7 +897,7 @@
   slides.forEach(function (s, i) {
     var f = document.createElement('div');
     f.className = 'foot';
-    f.innerHTML = '<span>' + COURSE_LABEL + '|' + WEEK_LABEL + '</span><span class="num">' + (i + 1) + ' / ' + slides.length + '</span>';
+    f.innerHTML = '<span>' + (i>=13?'備查　·　':'') + COURSE_LABEL + '|' + WEEK_LABEL + '</span><span class="num">' + (i + 1) + ' / ' + slides.length + '</span>';
     s.appendChild(f);
   });
 
@@ -887,6 +908,8 @@
     if (eb) {
       var m = eb.textContent.match(/Part\s*(\d)/i);
       if(s.hasAttribute('data-step')) part='反彈房';
+      else if(s.classList.contains('workshop') && i>2)part='回到作品';
+      else if(i>=13 && !m)part='備查';
       else if(eb.textContent==='回到作品')part='回到作品';
       else if (m) part = 'Part ' + m[1];
       else if (/Week\s*\d+/i.test(eb.textContent)) part = i < 3 ? '開場' : '收尾';
@@ -938,11 +961,15 @@
   window.addEventListener('message',function(e){
     if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.type==='moon-stage'&&versions[e.data.step])go(slides.findIndex(s=>s.dataset.step===String(e.data.step)));
   });
-  document.querySelectorAll('.lab-jump').forEach(function(btn){btn.onclick=function(){go(+btn.dataset.jump-1);deck.scrollIntoView({block:'start'})}});
+  var lastWorkshop=10;
+  document.querySelectorAll('.lab-jump').forEach(function(btn){btn.onclick=function(){go(btn.id==='returnLab'?lastWorkshop:+btn.dataset.jump-1);deck.scrollIntoView({block:'start'})}});
   function go(i) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach(function (s, j) { s.classList.toggle('active', j === cur); });
+    if(cur>=8&&cur<=12)lastWorkshop=cur;
     bindGame();
+    var back=document.getElementById('returnLab');
+    if(back)back.hidden=cur<13;
     cnt.textContent = (cur + 1) + ' / ' + slides.length;
     prog.style.width = ((cur + 1) / slides.length * 100) + '%';
     if (history.replaceState) history.replaceState(null, '', '#s' + (cur + 1));
@@ -997,6 +1024,7 @@
   window.addEventListener('scroll', function () {
     backtop.classList.toggle('show', window.scrollY > deck.clientHeight * 0.6);
   }, { passive: true });
+
 
   var m = location.hash.match(/^#s(\d+)$/);
   go(m ? +m[1] - 1 : 0);
