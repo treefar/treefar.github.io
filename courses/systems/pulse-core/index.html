@@ -73,6 +73,7 @@
     let isParryPressed = false;
     let parryTriggerTimer = 0;
     let isPaused = false;
+    let isGameOver = false;
     let maxCombo = 0;
 
     // HUD 元素
@@ -141,6 +142,9 @@
     });
 
     game.on('gameover', (e) => {
+      isGameOver = true;
+      // 結算時解除暫停，避免暫停提示與結算畫面重疊
+      setPaused(false);
       juice.playSound('damage');
       juice.triggerShake(1.0);
       finalScore.innerText = game.score;
@@ -162,6 +166,8 @@
     canvas.addEventListener('pointermove', updatePointerAngle);
 
     function triggerParryAction() {
+      // 暫停期間禁止觸發格擋
+      if (isPaused) return;
       juice.initAudio(); // 第一次點擊啟動 Web Audio
       isParryPressed = true;
       parryTriggerTimer = 0.12; // 保持按壓旗標短暫生效
@@ -185,8 +191,9 @@
       } else if (evt.code === 'KeyR') {
         restartGame();
       } else if (evt.code === 'KeyP') {
-        isPaused = !isPaused;
-        syncPauseUi();
+        // 長按重複觸發與結算狀態皆不切換暫停
+        if (evt.repeat || isInGameOver()) return;
+        setPaused(!isPaused);
       }
     });
 
@@ -196,13 +203,46 @@
       pauseIndicator.textContent = isPaused ? '已暫停｜按 P 繼續' : '';
     }
 
+    function isInGameOver() {
+      return isGameOver || gameOverModal.classList.contains('show');
+    }
+
+    // 清除殘餘格擋狀態與 HUD 顯示
+    function clearParryState() {
+      isParryPressed = false;
+      parryTriggerTimer = 0;
+      parryIndicator.classList.remove('active');
+      parryIndicator.textContent = '格擋準備';
+    }
+
+    // 統一管理暫停狀態：結算時不再暫停，進入暫停立即清除殘餘格擋
+    function setPaused(nextPaused) {
+      if (nextPaused && isInGameOver()) return;
+      isPaused = Boolean(nextPaused);
+      if (isPaused) {
+        clearParryState();
+      }
+      syncPauseUi();
+    }
+
+    // 視窗失焦或分頁隱藏時自動暫停；回焦與切回分頁不自動復玩
+    window.addEventListener('blur', () => {
+      setPaused(true);
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        setPaused(true);
+      }
+    });
+
     function restartGame() {
       game.reset();
       gameOverModal.classList.remove('show');
+      isGameOver = false;
       maxCombo = 0;
       isPaused = false;
-      isParryPressed = false;
-      parryTriggerTimer = 0;
+      clearParryState();
       syncPauseUi();
       canvas.focus({ preventScroll: true });
     }
@@ -221,9 +261,7 @@
       if (parryTriggerTimer > 0) {
         parryTriggerTimer -= dt;
         if (parryTriggerTimer <= 0) {
-          isParryPressed = false;
-          parryIndicator.classList.remove('active');
-          parryIndicator.innerText = '格擋準備';
+          clearParryState();
         }
       }
 
