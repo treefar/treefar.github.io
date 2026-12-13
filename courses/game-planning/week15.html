@@ -216,6 +216,26 @@
     .notes { max-width: none; padding: 0; }
     .sec { box-shadow: none; break-inside: avoid; }
   }
+
+.experiment{padding:26px 42px 60px}
+.experiment.active{animation:none}
+.experiment h2{font-size:43px;line-height:1.23;margin:0}
+.experiment .eyebrow{margin:0 0 5px;font-size:19px}
+.prompts{position:absolute;left:848px;top:122px;right:41px;font-size:23px;line-height:1.48}
+.prompts b{color:#6936ae;font-size:21px;letter-spacing:.08em}
+.prompts p{margin:3px 0 15px}
+.lab-tip{position:absolute;left:42px;top:621px;width:776px;font-size:19px;line-height:1.34;color:var(--ink2)}
+#live{position:absolute;z-index:3;top:121px;left:42px;width:774px;height:494px}
+#live[hidden],#live #duel[hidden]{display:none}
+#live iframe{display:block;width:774px;height:486px;border:0}
+#duel{position:absolute;right:0;top:389px;display:flex;gap:8px}
+#duel button,.lab-jump{background:var(--surface);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:5px 13px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;font:700 18px/1.4 var(--body)}
+#duel button[aria-pressed=true]{background:var(--lemon)}
+#playOutside{position:absolute;top:-81px;right:-408px;font-size:21px;color:#6533a9;font-weight:700}
+#live .mini{position:absolute;top:440px;left:0;font-size:19px}
+#live #duel{top:389px}
+#live #duel button{padding:1px 9px}
+@media print{#live{display:none!important}.experiment .prompts{position:static}}
 </style>
 </head>
 <body>
@@ -226,16 +246,42 @@
   <section class="slide cover">
     <div class="eyebrow">遊戲企畫 · 動畫與遊戲設計系</div>
 <h1>企畫和原型一起改</h1>
-<p class="cover-sub">12 月 18 日是期末報告前最後一次實體課。帶著期中投影片、原型與草稿，今天一起試玩、查核八章，排定修改順序。</p>
+<p class="cover-sub">12 月 18 日是期末報告前最後一次實體課。帶著期中投影片、原型與草稿，先玩《月泉反彈房》，再挑一個操作，讓企畫和遊戲一起改。</p>
     <div class="cover-meta"><span>第 15 週</span><span>授課：鄧樹遠</span><span>投影片 ＋ 下方講義</span></div>
   </section>
-<section class="slide"><div class="eyebrow">遊戲企畫 · 期末進度</div><h2>期末前的四個星期五</h2><div class="content"><dl class="kv"><dt>12/18 · 第 15 週</dt><dd>課堂整合企畫與原型，當場試玩、討論和確認修改方向。</dd><dt>12/25 · 第 16 週</dt><dd>行憲紀念日放假。自學參考：企畫修訂、授權與工具紀錄。</dd><dt>1/1 · 第 17 週</dt><dd>元旦放假。自學參考：切片再測、檔案與連結檢查。</dd><dt>1/8 · 第 18 週</dt><dd>期末報告，自願上台加 5 分，最高 100 分。當晚 23:59 前繳交。</dd></dl><div class="take"><b>進度提醒</b>兩個假日不必到課，無須另交作業。按 N 看完整進度。</div></div></section><section class="slide"><div class="eyebrow">遊戲企畫 · 期末進度</div><h2>12 月 18 日｜90 分鐘實作</h2><div class="content"><dl class="kv"><dt>0～15 分鐘</dt><dd>打開期中投影片與灰盒，挑一個希望玩家感受到的瞬間。</dd><dt>15～40 分鐘</dt><dd>把八章草稿和可玩版本並排，修正一項說法與操作不符之處。</dd><dt>40～65 分鐘</dt><dd>交換試玩或自行操作，記錄卡關位置。對照兩種工具建議，選一個修改方向。</dd><dt>65～90 分鐘</dt><dd>試改再玩，留下前後畫面。核對交件方式與評分，有問題現在提出。</dd></dl><div class="take"><b>進度提醒</b>課堂試玩用來找問題，正式試玩仍依期末公告記錄。後續投影片可按需要查閱。</div></div></section>
+<section class="slide"><div class="eyebrow">遊戲企畫 · 期末進度</div><h2>期末前的四個星期五</h2><div class="content"><dl class="kv"><dt>12/18 · 第 15 週</dt><dd>課堂整合企畫與原型，當場試玩、討論和確認修改方向。</dd><dt>12/25 · 第 16 週</dt><dd>行憲紀念日放假。自學參考：企畫修訂、授權與工具紀錄。</dd><dt>1/1 · 第 17 週</dt><dd>元旦放假。自學參考：切片再測、檔案與連結檢查。</dd><dt>1/8 · 第 18 週</dt><dd>期末報告，自願上台加 5 分，最高 100 分。當晚 23:59 前繳交。</dd></dl><div class="take"><b>進度提醒</b>兩個假日不必到課，無須另交作業。1 月 8 日再到課。</div></div></section><section class="slide"><div class="eyebrow">遊戲企畫 · 期末進度</div><h2>12 月 18 日｜90 分鐘實作</h2><div class="content"><dl class="kv"><dt>0～5 分鐘</dt><dd>打開期中原型與投影片，圈出一個想讓玩家記住的瞬間。</dd><dt>5～25 分鐘</dt><dd>一起玩《月泉反彈房》。每版約四分鐘，先猜、再試、最後決定留下什麼。</dd><dt>25～45 分鐘</dt><dd>回到自己的遊戲。交換試玩或自行檢查，找一個最影響操作的問題。</dd><dt>45～75 分鐘</dt><dd>比較兩種改法，先改一項再測。用八章對照表查出要同步更新的文字和圖。</dd><dt>75～90 分鐘</dt><dd>保存前後畫面與決策理由，安排下一輪試玩。</dd></dl><div class="take"><b>課堂提醒</b>左右鍵換頁。按 M 可選「反彈房」或「回到作品」。課堂探索與正式試玩分開記。</div></div></section>
+<section class="slide experiment" data-step="0">
+ <div class="eyebrow">月泉反彈房　／　01 · 灰盒</div>
+ <h2>先別解釋，看第一球往哪裡去</h2>
+ <div class="prompts"><b>一起試</b><p>按住場內任一處，朝細長彈板瞄準，放開發射。先讓一位同學試一次。</p><b>問全班</b><p>他第一眼瞄準哪裡？他把方塊當成什麼？</p><b>設計取捨</b><p>先驗證反射規則，省下美術工時。若玩家分不清彈板和障礙，先別急著改難度。</p></div>
+ <div class="lab-tip">請自己投一球。翻頁後可以重播同一個角度。</div></section>
+<section class="slide experiment" data-step="1">
+ <div class="eyebrow">月泉反彈房　／　02 · 線索</div>
+ <h2>提示要畫到哪裡才剛好？</h2>
+ <div class="prompts"><b>一起試</b><p>先看新出現的點線，猜球碰牆後會往哪裡走。按 A、B 重播上一球。</p><b>問全班</b><p>如果把路線一路畫到出口，還需要判斷角度嗎？</p><b>設計取捨</b><p>用顏色分出物件，預測線只延伸到反彈後一小段。玩家看得懂方向，還要自己推算落點。</p></div>
+ <div class="lab-tip">回到自己的作品，找一個能刪掉的提示。</div></section>
+<section class="slide experiment" data-step="2">
+ <div class="eyebrow">月泉反彈房　／　03 · 聲音</div>
+ <h2>閉上眼睛，能聽出反彈幾次嗎？</h2>
+ <div class="prompts"><b>一起試</b><p>切到房間 3，按「示範球」。請同學背對畫面聽，再用下方兩個版本比較。</p><b>問全班</b><p>哪一聲是第二次碰板？只聽聲音能分辨過關和失敗嗎？</p><b>設計取捨</b><p>第二次反彈提高音高，幫助辨認次序。若所有事件都很響，關鍵訊息反而會被蓋住。</p></div>
+ <div class="lab-tip">換房會清除上一球。沒有試投時，兩版都用同一顆示範球。</div></section>
+<section class="slide experiment" data-step="3">
+ <div class="eyebrow">月泉反彈房　／　04 · 撞擊</div>
+ <h2>接觸更有力，還跟得上球嗎？</h2>
+ <div class="prompts"><b>一起試</b><p>留在房間 3，輪流播放聲音版與撞擊版。視線跟著第二次反彈後的球走。</p><b>問全班</b><p>哪一版更容易抓到接觸瞬間？哪一版比較容易看丟球？</p><b>設計取捨</b><p>碰板時停 55 毫秒，再加震動和亮點。路線相同，節奏卻變了。若搶走視線，先減少震動。</p></div>
+ <div class="lab-tip">這次同時改了三項。要找出原因，另開遊戲，逐一關掉效果。</div></section>
+<section class="slide experiment" data-step="4">
+ <div class="eyebrow">月泉反彈房　／　05 · 切片</div>
+ <h2>換上場景後，第一眼還看得到出口嗎？</h2>
+ <div class="prompts"><b>一起試</b><p>切回房間 1，比較兩版的彈板和出口。再換到房間 3，試一次失敗、重來和過關。</p><b>問全班</b><p>月牙、燈光和傳送門，哪一個最先吸引你？</p><b>設計取捨</b><p>場景帶來氣氛，也會搶走注意力。先保住彈板和出口的辨識度，再考慮多做一關。</p></div>
+ <div class="lab-tip">把同一套碰撞、音效和重玩流程搬到下一間房，哪些工作可以省下？</div></section>
+<section class="slide"><div class="eyebrow">回到作品</div><h2>換你的原型，只挑一個瞬間</h2><div class="content"><dl class="kv"><dt>先關掉解說</dt><dd>打開期中那一版，請同學試玩。單人也可以先照操作說明走一遍。</dd><dt>記下動作</dt><dd>「他在門前連按三次」是觀察。「他不知道門能開」還要問過才知道。</dd><dt>比較兩種改法</dt><dd>加箭頭，或讓門把在靠近時亮起？想保留探索感，就先試局部亮起。</dd><dt>先定再測方法</dt><dd>固定起點和任務，只改門把。記下首次找到入口的人數和是否需要提示。</dd></dl><div class="take"><b>現在動手</b>把門換成你作品中的一個操作。保留原版，先寫下你預期玩家會改變的行為。</div></div></section>
 
 
   <!-- 2 本週地圖 -->
   <section class="slide">
     <div class="eyebrow">Week 15 · 本週地圖</div>
-<h2>五個主題，按需要查閱</h2>
+<h2>帶著試玩問題，查核這五項</h2>
     <div class="content">
       <div class="cards c5">
         <div class="card pink"><span class="who">Part 1</span><h3>八章的結構</h3><p class="sub">哪一章放哪</p></div>
@@ -610,22 +656,8 @@
   </section>
 
   <!-- 25 收尾 -->
-  <section class="slide">
-    <div class="eyebrow">Week 15 · 收尾</div>
-    <h2>回去做這三件事</h2>
-    <div class="content">
-      <div class="qlist">
-        <p>把八章的第一句話抽出來排在一起，讀起來會不會互相矛盾？</p>
-        <p>第五章玩法系統，佔全書幾成？如果比世界觀短，是不是重心跑掉了？</p>
-        <p>整本刪掉所有形容詞之後，還剩多少內容？</p>
-      </div>
-      <div class="card grape">
-        <span class="who">自主練習</span>
-<p>課堂可互讀或自行核對。把改動前後的操作畫面放到同一張投影片。</p>
-      </div>
-<div class="take"><b>接下來</b>12 月 25 日和 1 月 1 日均放假。下次實體課是 1 月 8 日。</div>
-    </div>
-  </section>
+  <section class="slide"><div class="eyebrow">回到作品</div><h2>把今天的改動放進期末作品</h2><div class="content"><dl class="kv"><dt>企畫書</dt><dd>更新第五章的操作、觸發條件與回饋。回看第一章賣點和第八章風險是否仍吻合。</dd><dt>投影片</dt><dd>同一個畫面並排放期中與期末版本。標出原本的問題、選擇的做法和玩家反應。</dd><dt>可玩切片</dt><dd>從進場玩到結束，再試失敗、重來。換台電腦確認連結與操作說明都能用。</dd><dt>下一輪</dt><dd>把今天的修改當作一項決策。期末至少三項，其中一項說明工具或 AI 的取捨。</dd></dl><div class="take"><b>紀錄放一處</b>決策和試玩紀錄併入企畫書或投影片，免另交。<a href="week17.html#notes" target="_blank" rel="noopener">查看期末規格</a></div></div></section>
+<section class="slide"><div class="eyebrow">回到作品</div><h2>下課前，說清楚下一次要驗證什麼</h2><div class="content"><dl class="kv"><dt>原先的預期</dt><dd>我希望玩家＿＿。實際試玩時，我看到＿＿。</dd><dt>自己的判斷</dt><dd>工具建議＿＿。我保留／修改／捨棄它，因為＿＿。</dd><dt>改完再測</dt><dd>我只改了＿＿。改前＿＿人中有＿＿人做到，改後＿＿人中有＿＿人做到。</dd><dt>延伸或停下</dt><dd>如果沒改善，下一步要查什麼？若換一關，哪些規則與回饋能直接沿用？</dd></dl><div class="take"><b>正式試玩</b>找 7 位初次接觸的目標玩家。不足就寫人數與限制。再測若是同一批人，註明熟練的影響。</div></div></section>
 
   <!-- 26 資源彙整 -->
   <section class="slide">
@@ -655,6 +687,9 @@
       <div class="take"><b>出處與補充</b>在下方講義，按 N 鍵。範本的節次、四份公開文件的頁數與年份、閱讀測試的數字與查證日期都在講義區。</div>
     </div>
   </section>
+  <div id="live" hidden><a id="playOutside" href="bounce.html" target="_blank" rel="noopener">另開遊戲 ↗</a>
+  <iframe title="月泉反彈房課堂試玩" allow="autoplay"></iframe>
+  <div id="duel" aria-label="同角度比較"></div></div>
   </div></div>
 
   <div class="hint">← → 換頁　M 目錄　N 講義　F 全螢幕</div>
@@ -683,7 +718,9 @@
     <p>投影片講的是骨架，這裡放肉：八章的結構與篇幅、歷週資料的對應、公開範本與真實設計文件的原文、統稿的矛盾清單與三步驟、寫作要領的閱讀研究依據、自主檢核，以及交作業前的自我檢核。這週的出處是公開的 GDD 範本、Internet Archive 的原件與可用性研究的原文。</p>
   </div>
 
-  <section class="sec"><h2>課堂試玩前的準備</h2><p>12 月 18 日到課請帶期中投影片、可玩原型與企畫草稿。試玩時記下玩家在哪裡停住，再決定要改哪一段。草稿與統稿檢查表自用，無須另交。</p><p><a href="week17.html#notes">期末規格與範例</a> · <a href="https://dtm.stu.edu.tw/mod/page/view.php?id=773333">公告與評分</a> · <a href="https://dtm.stu.edu.tw/mod/assign/view.php?id=773336">前往繳交</a></p></section><section class="sec cyan" id="practice"><span class="kicker">第 15 週 · 從原型到切片</span><h2>用試玩找出最該改的地方</h2><p>先看同學怎麼玩，再翻到對應章節。若他找不到可反彈的牆，先查對比和規則是否一致。</p><p><strong>帶到期末</strong>　課堂探索與正式試玩分開記。先修一項，再核對八章哪些地方要跟著變。</p><p><a href="slice.html#test">讀設計筆記</a>　<a href="bounce.html">試玩月泉反彈房</a>　<a href="slice.html#map">十八週成果對照</a></p></section>
+  <section class="sec cyan"><span class="kicker">課堂帶玩 · 20 分鐘</span><h2>同一球，五個版本</h2><p>投影時從第 4 張開始。請同學先猜第一球會去哪裡，實際投一次，再用左右鍵翻頁。從第 5 張起按 A、B 比較前後版本，沒有試投時會用示範球。手機可<a href="bounce.html" target="_blank" rel="noopener">另開遊戲</a>同步操作。</p><p><button class="lab-jump" data-jump="4">從灰盒開始</button>　<button class="lab-jump" data-jump="9">回到自己的原型</button></p>
+<ol><li>灰盒　先看玩家試哪個動作，不急著解釋。</li><li>線索　指出反彈點後，還留下什麼判斷？</li><li>聲音　在第三房聽兩次碰板，分辨次序與結果。</li><li>撞擊　比較頓幀、震動和亮點，再到獨立版一次關一項。</li><li>切片　場景加入後，檢查重要線索和重玩流程。</li></ol><p>回到自己的原型，找一個玩家停住的地方。先保留舊版，只改一處再試。記下玩家行為與判斷依據，整理到原有期末作品中，無須另交。</p></section>
+<section class="sec"><h2>課堂試玩前的準備</h2><p>12 月 18 日到課請帶期中投影片、可玩原型與企畫草稿。試玩時記下玩家在哪裡停住，再決定要改哪一段。草稿與統稿檢查表自用，無須另交。</p><p><a href="week17.html#notes">期末規格與範例</a> · <a href="https://dtm.stu.edu.tw/mod/page/view.php?id=773333">公告與評分</a> · <a href="https://dtm.stu.edu.tw/mod/assign/view.php?id=773336">前往繳交</a></p></section><section class="sec cyan" id="practice"><span class="kicker">第 15 週 · 從原型到切片</span><h2>用試玩找出最該改的地方</h2><p>先看同學怎麼玩，再翻到對應章節。若他找不到可反彈的牆，先查對比和規則是否一致。</p><p><strong>帶到期末</strong>　課堂探索與正式試玩分開記。先修一項，再核對八章哪些地方要跟著變。</p><p><a href="slice.html#test">讀設計筆記</a>　<a href="bounce.html">試玩月泉反彈房</a>　<a href="slice.html#map">十八週成果對照</a></p></section>
 
 <section class="sec">
     <span class="kicker">導讀</span>
@@ -849,7 +886,9 @@
     var part = '開場';
     if (eb) {
       var m = eb.textContent.match(/Part\s*(\d)/i);
-      if (m) part = 'Part ' + m[1];
+      if(s.hasAttribute('data-step')) part='反彈房';
+      else if(eb.textContent==='回到作品')part='回到作品';
+      else if (m) part = 'Part ' + m[1];
       else if (/Week\s*\d+/i.test(eb.textContent)) part = i < 3 ? '開場' : '收尾';
     }
     var h = s.querySelector('h1, h2');
@@ -870,9 +909,40 @@
     tgrid.appendChild(col);
   });
 
+  var live=document.getElementById('live'), frame=live.querySelector('iframe'), duel=document.getElementById('duel');
+  var versions=['灰盒','線索','聲音','撞擊','切片'];
+  function sendStep(n){
+    if(frame.contentWindow && typeof frame.contentWindow.lessonMode==='function')frame.contentWindow.lessonMode(n);
+  }
+  function bindGame(){
+    var active=slides[cur], n=active.hasAttribute('data-step')?+active.dataset.step:-1;
+    if(document.activeElement===frame) frame.blur();
+    live.hidden=n<0;
+    if(n<0){if(frame.hasAttribute('src'))sendStep(-1);return}
+    if(!frame.hasAttribute('src')){
+      frame.onload=function(){sendStep(live.hidden?-1:+slides[cur].dataset.step)};
+      frame.src='bounce.html?deck=15';
+    }else sendStep(n);
+    duel.replaceChildren();
+    if(n>0)[n-1,n].forEach(function(v,j){
+      var b=document.createElement('button');
+      b.textContent=(j?'B · ':'A · ')+versions[v];
+      b.setAttribute('aria-pressed',String(j===1));
+      b.onclick=function(){
+        if(!frame.contentWindow.lessonCompare || !frame.contentWindow.lessonCompare(v))return;
+        Array.from(duel.children).forEach(function(btn){btn.setAttribute('aria-pressed',String(btn===b))});
+      };
+      duel.appendChild(b);
+    });
+  }
+  window.addEventListener('message',function(e){
+    if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data?.type==='moon-stage'&&versions[e.data.step])go(slides.findIndex(s=>s.dataset.step===String(e.data.step)));
+  });
+  document.querySelectorAll('.lab-jump').forEach(function(btn){btn.onclick=function(){go(+btn.dataset.jump-1);deck.scrollIntoView({block:'start'})}});
   function go(i) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach(function (s, j) { s.classList.toggle('active', j === cur); });
+    bindGame();
     cnt.textContent = (cur + 1) + ' / ' + slides.length;
     prog.style.width = ((cur + 1) / slides.length * 100) + '%';
     if (history.replaceState) history.replaceState(null, '', '#s' + (cur + 1));
@@ -897,6 +967,8 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if(e.key===' ' && e.target.tagName==='BUTTON')return;
+    if(!live.hidden && !e.ctrlKey && !e.metaKey && (e.key==='a'||e.key==='b') && duel.children.length){duel.children[e.key==='a'?0:1].click();return}
     if (e.key === 'Escape') { toggleToc(false); return; }
     if (toc.classList.contains('on')) return;
     switch (e.key) {
