@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="pillowfort:mobile-ready">
+  <title>地瓜球大反擊</title>
+  <style>
+    @font-face {
+      font-family: 'LilitaOne';
+      src: url('assets/fonts/LilitaOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'VarelaRound';
+      src: url('assets/fonts/VarelaRound-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #140f1d;
+      font-family: 'VarelaRound', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+    #game-container {
+      width: 100vw;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+    #game-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  
+    .access-gate{position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:24px;background:#140f1d;user-select:text}
+    .access-gate[hidden]{display:none}
+    .access-card{width:min(100%,390px);padding:30px;border:1px solid #4a3a5c;border-radius:14px;background:#221a30;color:#f4ead8;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+    .access-card h2{font-size:1.3rem;margin:0 0 8px}
+    .access-card p{color:#b9a9c9;font-size:.85rem;line-height:1.7}
+    .access-form{display:grid;gap:12px;margin-top:22px}
+    .access-form label{font-size:.85rem;color:#b9a9c9}
+    .access-form input{width:100%;padding:12px 14px;border:1px solid #4a3a5c;border-radius:10px;background:#140f1d;color:#f4ead8;font:inherit;font-size:16px;outline:none;user-select:text}
+    .access-form input:focus{border-color:#f2a03d}
+    .access-form button{padding:12px 16px;border:0;border-radius:10px;background:#f2a03d;color:#140f1d;font:inherit;font-weight:700;cursor:pointer}
+    .access-error{min-height:21px;color:#ff8a7a}
+  </style>
+  
+  
+  <meta name="robots" content="noindex, nofollow">
+</head>
+<body>
+  <div id="game-container"></div>
+  
+
+  <div class="access-gate" id="accessGate" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+    <section class="access-card">
+      <h2 id="accessTitle">地瓜球大反擊</h2>
+      <p>請輸入密碼後開始遊戲。</p>
+      <form class="access-form" id="accessForm">
+        <label for="accessPassword">密碼</label>
+        <input id="accessPassword" name="password" type="password" inputmode="numeric" autocomplete="current-password" required autofocus />
+        <button type="submit">進入遊戲</button>
+        <p class="access-error" id="accessError" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+  <script>
+  // 存取門檻：與 treefar.link 首頁共用同一組密碼與解鎖狀態；解鎖後才載入遊戲程式
+  const ACCESS_SESSION_KEY = "treefar-home-access-v1";
+  const ACCESS_PASSWORD_HASH = "4c08c723d47104e004dee56e8fa90173f7158339f7cb30d2099d8e64522c3d59";
+  const GAME_SCRIPTS = ["vendor/phaser.min.js", "vendor/touch-gamepad-v1.js", "dist/bundle.js"];
+  const accessGate = document.getElementById("accessGate");
+  const accessForm = document.getElementById("accessForm");
+  const accessPassword = document.getElementById("accessPassword");
+  const accessError = document.getElementById("accessError");
+  let gameStarted = false;
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = src; s.async = false;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("載入失敗：" + src));
+      document.body.appendChild(s);
+    });
+  }
+  async function startGame() {
+    if (gameStarted) return;
+    gameStarted = true;
+    accessGate.hidden = true;
+    for (const src of GAME_SCRIPTS) await loadScript(src);
+  }
+
+  if (sessionStorage.getItem(ACCESS_SESSION_KEY) === "granted") {
+    startGame();
+  } else {
+    requestAnimationFrame(() => accessPassword.focus());
+  }
+
+  accessForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    accessError.textContent = "";
+    const bytes = new TextEncoder().encode(accessPassword.value);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const hash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+    if (hash === ACCESS_PASSWORD_HASH) {
+      sessionStorage.setItem(ACCESS_SESSION_KEY, "granted");
+      accessPassword.value = "";
+      accessPassword.blur();
+      startGame();
+      return;
+    }
+    accessPassword.select();
+    accessError.textContent = "密碼不正確，請再試一次。";
+  });
+  </script>
+</body>
+</html>
