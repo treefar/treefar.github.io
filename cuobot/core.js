@@ -1,7 +1,7 @@
 // 純邏輯：排程、存檔、獎勵。不碰畫面，方便測試。
 export const GAPS=[1,3,7,16,35,75];            // 每過一關，隔幾天再見
 export const TIER={met:1,caught:2,evolved:4,final:6};
-export const REWARD={met:1,caught:5,evolved:10,final:20,trip:2,week:8,start:10};
+export const REWARD={met:1,caught:5,evolved:10,final:20,trip:2,week:8,start:10,long:5};
 export const TABS=['chinese','english','math','biology','physics','earth','history','geography','civics'];
 export const MAIN_SIZE=10, SUB_SIZE=6, SUB_MAX=2, NEW_MAX=6, SUB_NEW=2, AHEAD=15, LAND_COST=[60,120,200];
 const D=(y,m,d)=>Date.UTC(y,m-1,d)/864e5;
@@ -14,7 +14,7 @@ export const KEY='cuobot.save.v1';
 // 凌晨四點才算換日，熬夜寫的算前一天
 export const dayOf=(t=Date.now())=>{const d=new Date(t-4*3600e3);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 export const weekOf=day=>Math.floor((day+3)/7); // 週一開始
-export const fresh=()=>({v:1,points:{},blocks:REWARD.start,base:Array(GRID_W*GRID_H).fill(-1),days:[],weeksPaid:[],trip:null,tripsToday:{day:0,n:0},lastDay:0,trips:0,quiet:false,seen:{},flags:[],open:[],buddy:'cuo',met:[],subs:{day:0,n:0},news:{day:0,n:0},bounty:{day:0,tab:''},deco:Array(GRID_W*GRID_H).fill(''),lands:[]});
+export const fresh=()=>({v:1,points:{},blocks:REWARD.start,base:Array(GRID_W*GRID_H).fill(-1),days:[],weeksPaid:[],trip:null,tripsToday:{day:0,n:0},lastDay:0,trips:0,quiet:false,seen:{},flags:[],long:{},open:[],buddy:'cuo',met:[],subs:{day:0,n:0},news:{day:0,n:0},bounty:{day:0,tab:''},deco:Array(GRID_W*GRID_H).fill(''),lands:[]});
 const int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
 export function clean(raw,bank){ // 壞掉的欄位當沒有，遊戲照樣打得開
   const s=fresh(); if(!raw||typeof raw!=='object'||raw.v!==1)return null;
@@ -37,8 +37,11 @@ export function clean(raw,bank){ // 壞掉的欄位當沒有，遊戲照樣打�
   if(Array.isArray(raw.flags))s.flags=raw.flags.filter(f=>typeof f==='string'&&/^[a-z]+-\d{1,2}-\d#[0-2]$/.test(f)).slice(0,200);
   const t=raw.trip; if(t&&Array.isArray(t.items)&&t.items.length&&int(t.i,0,t.items.length)&&t.items.every(it=>bank.points[it?.pid]&&int(it.v,0,2)&&Array.isArray(it.order)&&[...it.order].sort().join()==='0,1,2,3'))
     s.trip={items:t.items.map(it=>({pid:it.pid,v:it.v,order:it.order,mode:['srs','practice','retry'].includes(it.mode)?it.mode:'practice'})),i:t.i,log:Array.isArray(t.log)?t.log.filter(l=>bank.points[l?.pid]&&typeof l.ok==='boolean'):[],gain:int(t.gain,0,1e5)?t.gain:0,day:int(t.day,0,1e6)?t.day:0,kind:['main','sub','free'].includes(t.kind)?t.kind:'main',tab:TABS.includes(t.tab)?t.tab:'',unit:ids.has(t.unit)?t.unit:'',planned:int(t.planned,1,20)?t.planned:t.items.length};
+  for(const [id,x] of Object.entries(raw.long||{}))if(/^l[mw]-\d{1,2}$/.test(id)&&int(x?.n,1,9999)&&int(x.best,0,4))s.long[id]={n:x.n,best:x.best,day:int(x.day,0,1e6)?x.day:0};
   return s;
 }
+// 手寫題是自己評的，所以方塊只看有沒有寫完，每題第一次給，不看分數
+export function logLong(s,id,score,day){const old=s.long[id];s.long[id]={n:(old?.n||0)+1,best:Math.max(old?.best||0,score),day};if(old)return 0;s.blocks+=REWARD.long;return REWARD.long}
 export function makeBank(units){
   const points={},topics=[];
   for(const u of units){topics.push({...u,points:u.points.map(p=>p.id)});for(const p of u.points)points[p.id]={...p,topic:u.id,tab:u.tab}}
@@ -143,7 +146,7 @@ export const daysThisWeek=(s,day)=>s.days.filter(d=>weekOf(d)===weekOf(day)).len
 export const safeDay=(s,day)=>Math.max(day,s.lastDay||0); // 手機時間被往回調也不會亂
 // 怪物型態：0 沒遇見、1 遇見、2 收服、3 進化、4 終極
 export function monster(s,topic){const b=topic.points.map(id=>s.points[id]?.best||0),n=k=>b.filter(x=>x>=k).length;
-  const stage=n(6)===5?4:n(4)>=4?3:n(2)>=2?2:n(1)>=1?1:0;return {stage,pips:b.map(x=>x>=6?4:x>=4?3:x>=2?2:x>=1?1:0)}}
+  const stage=n(6)===b.length?4:n(4)>=b.length-1?3:n(2)>=2?2:n(1)>=1?1:0;return {stage,pips:b.map(x=>x>=6?4:x>=4?3:x>=2?2:x>=1?1:0)}}
 // 修復度的分母只算已開放的範圍
 export const repair=(s,bank,day)=>{const ids=openTopics(s,bank,day).flatMap(t=>t.points);return Math.ceil(100*ids.reduce((a,id)=>a+Math.min(s.points[id]?.best||0,4),0)/(ids.length*4))};
 export const caught=(s,bank,tabs)=>bank.topics.filter(t=>(!tabs||tabs.includes(t.tab))&&monster(s,t).stage>=2).length;

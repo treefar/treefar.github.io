@@ -1,10 +1,10 @@
-import * as C from './core.js?v=2';import {TAB,SEM,SEM_LONG,STAGE,TILES,L,UI} from './lines.js?v=2';import {BUDDIES,ORDER} from './buddies.js?v=2';import {UNITS} from './data.js?v=2';
+import * as C from './core.js?v=3';import {TAB,SEM,SEM_LONG,STAGE,TILES,L,UI} from './lines.js?v=3';import {BUDDIES,ORDER} from './buddies.js?v=3';import {UNITS} from './data.js?v=3';import {LONG,WCHECK} from './long.js?v=3';
 const bank=C.makeBank(UNITS),TOPIC=Object.fromEntries(bank.topics.map(t=>[t.id,t])),$=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SU='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻',SD='₀₁₂₃₄₅₆₇₈₉',rich=s=>esc(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,x=>`<sup>${[...x].map(c=>'0123456789+−'[SU.indexOf(c)]).join('')}</sup>`).replace(/[₀-₉]+/g,x=>`<sub>${[...x].map(c=>SD.indexOf(c)).join('')}</sub>`); // 字型沒有小字的上標下標，改用排版做
 // 測試用：?day=3 代表假裝過了 3 天，?mem=1 不寫入存檔
 const qs=new URLSearchParams(location.search),shift=Math.max(0,Math.min(900,parseInt(qs.get('day'))||0)),MEM=qs.has('mem'),ALL=qs.has('all')&&MEM; // ?mem=1&all=1 給家長看全部角色與怪物
-let storageOk=true,lost=false,screen='home',last=null,res=null,hint=false,tile=0,lastSay={},grade=0,curTab='math',land=0,baseMode='tile',guest='',heard=false;
+let storageOk=true,lost=false,screen='home',last=null,res=null,hint=false,tile=0,lastSay={},grade=0,curTab='math',land=0,baseMode='tile',guest='',heard=false,lkind='math',lg=null;
 const today=()=>C.safeDay(S,C.dayOf()+shift);
 function load(){let t=null;try{t=localStorage.getItem(C.KEY)}catch{storageOk=false}
  if(!t)return null;try{const s=C.clean(JSON.parse(t),bank);if(s)return s}catch{}try{localStorage.setItem(C.KEY+'.broken',t)}catch{}return null}
@@ -25,7 +25,7 @@ const pic=n=>`<i class="ico i${n}" aria-hidden="true"></i>`;
 const teach=(k,text)=>S.seen[k]?'':`<p class="teach"><span>${esc(text)}</span></p>`;
 const learned=k=>{if(!S.seen[k]){S.seen[k]=true;save()}};
 function toast(t){const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>`;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2600)}
-function go(s){screen=s;app.className=s;app.innerHTML=({home,quiz,result,album,base,tabs,units,buddies}[s])();scrollTo(0,0)}
+function go(s){screen=s;app.className=s;app.innerHTML=({home,quiz,result,album,base,tabs,units,buddies,longs,long}[s])();scrollTo(0,0)}
 function home(){const d=today(),n=C.daysThisWeek(S,d),main=C.canTrip(S,d),sub=C.subsLeft(S,d)>0,newbie=S.trips===0,away=S.lastDay&&d-S.lastDay>=4;
  const line=newbie?L.first[0]:!main&&!sub?say('rest'):away?say('back'):say('home'),bt=C.bountyTab(S,bank,d),ready=ORDER.length-1>S.met.length&&ORDER.find(b=>b!=='cuo'&&!S.met.includes(b)&&C.buddyOpen(S,bank,b));
  return `<img class="logo" src="img/logo.webp" alt="阿錯修復計畫">
@@ -39,11 +39,23 @@ function tabs(){const d=today(),bt=C.bountyTab(S,bank,d);
  return `<header>${ico(6,'home','回主畫面')}<h1>選科目</h1><p class="tag"><span>自選還有 ${C.subsLeft(S,d)} 趟</span></p></header>${teach('tabs',UI.teachTabs)}${gradeBar()}
  <div class="tabs">${C.TABS.map(k=>{const ts=bank.topics.filter(t=>t.tab===k&&gIn(t)),got=ts.filter(t=>stageOf(t.id)>=2).length,due=C.dueIn(S,bank,d,k);
  return `<button class="tabc" data-act="units" data-arg="${k}" ${ts.length?'':'disabled'}>${tico(k)}<strong>${TAB[k]}</strong><small>${ts.length?`收服 ${got}`:'沒有單元'}</small>${k===bt&&C.subsLeft(S,d)?'<i class="ico t10 badge" role="img" aria-label="今日懸賞"></i>':''}${due&&ts.length?`<small class="due">${due} 題到期</small>`:''}</button>`}).join('')}</div>
- ${C.subsLeft(S,d)?`<section class="panel"><p class="center">${UI.bounty}：${TAB[bt]}。${UI.bountyNote}</p></section>`:`<section class="panel"><p class="center">${UI.subNone}</p></section>`}`}
+ ${C.subsLeft(S,d)?`<section class="panel"><p class="center">${UI.bounty}：${TAB[bt]}。${UI.bountyNote}</p></section>`:`<section class="panel"><p class="center">${UI.subNone}</p></section>`}${lbtn('math')}${lbtn('write')}`}
 function units(){const d=today(),all=bank.topics.filter(t=>t.tab===curTab),ts=all.filter(gIn),sub=C.subsLeft(S,d),any=C.openTopics(S,bank,d,curTab).length;
  return `<header>${ico(6,'tabs','回選科目')}<h1>${TAB[curTab]}</h1><p class="tag"><span>自選還有 ${sub} 趟</span></p></header>${gradeBar()}
- ${any&&sub?btn('sub',UI.practiceTab,'primary','tab:'+curTab):any?btn('free',UI.free,'','tab:'+curTab):''}${any&&C.tooFar(S,bank,d,curTab)?`<section class="panel"><p class="small">${UI.ahead}</p></section>`:''}
+ ${any&&sub?btn('sub',UI.practiceTab,'primary','tab:'+curTab):any?btn('free',UI.free,'','tab:'+curTab):''}${curTab==='math'?lbtn('math'):curTab==='chinese'?lbtn('write'):''}${any&&C.tooFar(S,bank,d,curTab)?`<section class="panel"><p class="small">${UI.ahead}</p></section>`:''}
  <div class="list">${ts.length?ts.map(t=>{const m=C.monster(S,t),o=C.isOpen(S,t,d);return `<button class="unit" data-act="mon" data-arg="${t.id}">${mon(t.id,m.stage)}<span><strong>${esc(t.name)}</strong><small>${SEM[t.sem]}・${o?STAGE[m.stage]:'還沒打開'}</small></span>${o?`<i class="pips" aria-label="記住 ${m.pips.filter(x=>x>=2).length}／5">${m.pips.map(x=>`<b class="p${x}"></b>`).join('')}</i>`:'<i class="ico t11" aria-hidden="true"></i>'}</button>`}).join(''):`<section class="panel"><p class="center">這科這個年級沒有單元</p></section>`}</div>`}
+// 手寫題：先寫在紙上，再一步一步對照，最後自己檢查。電腦不打分數
+const lcount=k=>{const a=LONG.filter(x=>x.kind===k);return `${a.filter(x=>S.long[x.id]).length}／${a.length}`},lbtn=k=>btn('longs',`${UI[k+'Long']}（${lcount(k)}）`,'',k);
+function longs(){const ts=LONG.filter(x=>x.kind===lkind&&gIn(x));return `<header>${ico(6,'tabs','回選科目')}<h1>${UI[lkind+'Long']}</h1><p class="tag"><span>寫過 ${lcount(lkind)}</span></p></header>${gradeBar()}
+ <section class="panel"><p class="small">${UI[lkind+'Note']}</p></section>
+ <div class="list">${ts.map(x=>{const d=S.long[x.id];return `<button class="unit" data-act="long" data-arg="${x.id}"><i class="ico t${lkind==='math'?2:0}" aria-hidden="true"></i><span><strong>${esc(x.name)}</strong><small>${SEM[x.sem]}・${d?`寫過 ${d.n} 次，自評 ${d.best}／${x.kind==='math'?3:4}`:'還沒寫過'}</small></span></button>`}).join('')}</div>`}
+function long(){const x=LONG.find(x=>x.id===lg.id),m=x.kind==='math',ck=m?x.ck:WCHECK,end=m?x.steps.length:3,open=lg.shown>=end,box=(h,a)=>`<section class="panel"><h2>${h}</h2>${a.map((t,i)=>`<p class="step">${i+1}. ${rich(t)}</p>`).join('')}</section>`;
+ return `<header>${ico(6,'longs','回題目清單')}<h1>${m?'手寫大題':'寫作'}</h1><p class="tag"><span>${SEM[x.sem]}</span></p></header>
+ <section class="panel"><h2>${esc(x.name)}</h2><p class="q">${rich(x.q)}</p></section>${teach('long',UI.teachLong)}
+ ${m?(lg.shown?box('對照步驟',x.steps.slice(0,lg.shown)):''):[['先想三件事',x.think],['可以這樣排四段',x.plan],['開頭的例子，別照抄',[x.open]]].slice(0,lg.shown).map(b=>box(...b)).join('')}
+ ${open?`<section class="panel dark"><p><b>${m?'容易漏掉':'小心'}</b></p><p>${rich(x.trap)}</p></section><section class="panel"><h2>${m?'看著你的紙，做到的才點':'寫完再檢查，做到的才點'}</h2><p class="small">${m?UI.mathSelf:UI.writeSelf}</p></section>
+ <div class="opts">${ck.map((t,i)=>`<button class="btn opt ${lg.ck.has(i)?'good':''}" data-act="lck" data-arg="${i}" aria-pressed="${lg.ck.has(i)}"><span>${esc(t)}</span></button>`).join('')}</div>${btn('ldone',`寫完了，記下來（${lg.ck.size}／${ck.length}）`,'primary')}`
+ :btn('lnext',m?(lg.shown?'看下一步':'寫好了，看第一步'):['給我想法','給我大綱','給我開頭，也看檢查表'][lg.shown],'primary')}`}
 function buddies(){return `<header>${ico(6,'home','回主畫面')}<h1>夥伴</h1></header><div class="list">${ORDER.map(b=>{const x=BUDDIES[b],o=C.buddyOpen(S,bank,b),q=C.BUDDY[b];
  return `<section class="panel bud">${faceOf(b,S.buddy===b?4:1,o?'':'shadow')}<div><h2>${o?x.name:'？？？'}</h2><p class="small">${o?x.title:`${q.tabs.map(t=>TAB[t]).join('、')}，合計收服 ${Math.min(q.n,C.caught(S,bank,q.tabs))}／${q.n}`}</p>${o?`<p class="small">${x.why}</p>`:''}</div>${o?S.buddy===b?'<p class="center now">現在由他陪你</p>':btn('buddy','換他上場','',b):''}</section>`}).join('')}</div>`}
 function quiz(){const t=S.trip,it=t.items[t.i-(last?1:0)],p=bank.points[it.pid],q=p.variants[it.v],nm=x=>x.replaceAll('阿錯',B().name),stub=(S.points[it.pid]?.miss||0)>=3,showHint=hint||(stub&&!last);
@@ -94,6 +106,10 @@ const acts={
  sub(a){choose('sub',a)},free(a){choose('free',a)},
  tabs(){closeModal();if(screen==='result')learned('install');go('tabs')},units(a){curTab=a;learned('tabs');go('units')},grade(a){grade=+a;go(screen)},
  openunit(a){if(!S.open.includes(a))S.open.push(a);save();const y=scrollY;go(screen);scrollTo(0,y);monCard(a)},
+ longs(a){if(a)lkind=a;learned('tabs');go('longs')},long(a){lg={id:a,shown:0,ck:new Set()};go('long')},
+ lnext(){const y=scrollY;lg.shown++;learned('long');go('long');scrollTo(0,y);app.querySelector('[data-act=lnext],[data-act=lck]')?.focus({preventScroll:true})},
+ lck(a){const y=scrollY;lg.ck.has(+a)?lg.ck.delete(+a):lg.ck.add(+a);go('long');scrollTo(0,y);app.querySelector(`[data-act=lck][data-arg="${a}"]`)?.focus({preventScroll:true})},
+ ldone(){const g=C.logLong(S,lg.id,lg.ck.size,today());save();go('longs');toast(g?`記下來了，方塊 ＋${g}`:'記下來了')},
  buddies(){go('buddies');newBuddy()},buddy(a){S.buddy=a;save();closeModal();go(screen==='buddies'?'buddies':'home');toast(`${B().name}上場`)},
  land(a){land=+a;go('base')},bmode(a){baseMode=a;go('base')},guest(a){const e=$('.guests'),x=e?.scrollLeft||0,y=scrollY;guest=a;go('base');scrollTo(0,y);if($('.guests'))$('.guests').scrollLeft=x},
  buy(){if(C.buyLand(S)){land=S.lands.length;save();go('base');toast('新的地開好了')}},
@@ -113,7 +129,7 @@ const acts={
   if(baseMode==='mon'){if(C.settle(S,bank,+a,guest,land)){learned('settle');return redo()}return toast(guest?'要放在有方塊的格子上':'先點一隻怪物')}
   if(C.place(S,bank,+a,l.base[+a]===tile?-1:tile,land)){if(tile>=0)learned('place');redo()}else if(tile>=0&&S.blocks<1)toast('方塊用完了，再打一趟就有')},
  quiet(){S.quiet=!S.quiet;save();go(screen);settings()},
- teach(){for(const k of ['pick','catch','place','install','tabs','settle','listen'])delete S.seen[k];save();closeModal();toast('下次會再教一遍')},
+ teach(){for(const k of ['pick','catch','place','install','tabs','settle','listen','long'])delete S.seen[k];save();closeModal();toast('下次會再教一遍')},
  save(){copy(C.exportCode(S))},share(){copy(shareText())},
  doload(){const s=C.importCode($('#code').value,bank);if(!s)return toast(UI.badCode);S=s;last=null;save();closeModal();go('home');toast('紀錄接回來了')},
  askreset(){openModal(`<h2>確定全部重來？</h2><p>怪物、方塊、基地都會清掉，救不回來。建議先複製存檔碼。</p>${btn('save',UI.save,'primary')}${btn('reset','清掉重來')}${btn('close','不要')}`)},
