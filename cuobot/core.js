@@ -45,6 +45,7 @@ export function logLong(s,id,score,day){const old=s.long[id];s.long[id]={n:(old?
 export function makeBank(units){
   const points={},topics=[];
   for(const u of units){topics.push({...u,points:u.points.map(p=>p.id)});for(const p of u.points)points[p.id]={...p,topic:u.id,tab:u.tab}}
+  topics.sort((a,b)=>a.sem-b.sem); // 清單一律照學期排
   return {points,topics,ids:Object.keys(points)};
 }
 const started=(s,t)=>t.points.filter(id=>s.points[id]).length;
