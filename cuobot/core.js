@@ -90,7 +90,7 @@ export const safeDay=(s,day)=>Math.max(day,s.lastDay||0); // 手機時間被往�
 // 怪物型態：0 沒遇見、1 遇見、2 收服、3 進化、4 終極
 export function monster(s,topic){const b=topic.points.map(id=>s.points[id]?.best||0),n=k=>b.filter(x=>x>=k).length;
   const stage=n(6)===5?4:n(4)>=4?3:n(2)>=2?2:n(1)>=1?1:0;return {stage,pips:b.map(x=>x>=6?4:x>=4?3:x>=2?2:x>=1?1:0)}}
-export const repair=(s,bank)=>Math.round(100*bank.ids.reduce((a,id)=>a+Math.min(s.points[id]?.best||0,4),0)/(bank.ids.length*4));
+export const repair=(s,bank)=>Math.ceil(100*bank.ids.reduce((a,id)=>a+Math.min(s.points[id]?.best||0,4),0)/(bank.ids.length*4));
 export const tilesOpen=(s,bank)=>Math.min(TILE_COUNT,FREE_TILES+bank.topics.filter(t=>monster(s,t).stage>=2).length);
 export function place(s,bank,cell,tile){ // 放一塊花一塊，拆掉全額還
   if(!int(cell,0,s.base.length-1)||!int(tile,-1,tilesOpen(s,bank)-1)||s.base[cell]===tile)return false;
