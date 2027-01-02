@@ -1,9 +1,9 @@
 /* 介面底圖全部來自生圖素材，這裡只管排版、切圖與文字 */
-@font-face{font-family:TC;src:url(font.woff2?v=6) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:TC;src:url(font.woff2?v=7) format('woff2');font-weight:700;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#1E2440;-webkit-text-size-adjust:100%}
 body{min-height:100dvh;color:#1E2440;font:700 17px/1.55 TC,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
-body::before{content:"";position:fixed;inset:0;background:url(img/scene.webp) center bottom/cover;z-index:-1}
+body::before{content:"";position:fixed;inset:0;background:var(--scene,url(img/scene.webp)) center bottom/cover;z-index:-1}
 #app{max-width:480px;min-height:100dvh;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -62,4 +62,12 @@ sub,sup{font-size:.72em;line-height:0}
 #modal{position:fixed;inset:0;background:#0d1124d0;display:grid;place-items:center;padding:16px;overflow:auto;z-index:5}#modal[hidden]{display:none}
 .sheet{width:min(100%,420px);gap:8px;border-width:32px;border-image-width:1;padding:4px 0}.sheet h2,.result .panel h2{justify-content:center}.sheet ol,.sheet ul{padding-left:1.3em}.sheet ul{list-style:none;padding:0}.sheet li{display:flex;justify-content:space-between;gap:8px}.sheet ol li{display:list-item}.sheet li em{font-style:normal;color:#8A3B00;white-space:nowrap}.bigmon{width:170px;align-self:center}textarea{width:100%;font:14px/1.5 monospace;padding:8px;border:2px solid #1E2440;background:#fff}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));text-align:center;opacity:0;pointer-events:none;z-index:9}#toast span{display:inline-block;background:#1E2440;color:#FFF6E2;padding:8px 16px;font-size:15px}#toast.on{opacity:1}
+/* 四座島 */
+body[data-scene=math]{--scene:url(img/isle-math.webp)}body[data-scene=lang]{--scene:url(img/isle-lang.webp)}body[data-scene=social]{--scene:url(img/isle-social.webp)}body[data-scene=nature]{--scene:url(img/isle-nature.webp)}
+.isles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.isle{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px}.isle i{width:100%;aspect-ratio:3/4;background:center bottom/cover}.isle small{font-size:13px;line-height:1.35;text-align:center}.isle.on{outline:3px solid #D9480F}.isle:disabled i{filter:grayscale(1) brightness(.45)}
+/* 目標、分步、家長頁 */
+.goal{font-size:14px;align-self:center}.home .goal~.stageArea .bot{width:calc(min(62vw,270px,36dvh) - 30px)}@media(max-height:900px){.home .goal~.stageArea .bot{width:calc(min(50vw,210px,28dvh) - 44px)}}@media(max-height:700px){.home .goal~.stageArea .bot{width:calc(min(36vw,18dvh) - 36px)}}@media(max-height:600px){.home .goal{display:none}.home .goal~.stageArea .bot{width:15dvh}}.steps{padding-left:1.3em}.steps li{margin:2px 0}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pick{min-width:0;display:flex;flex-direction:column;align-items:center;border-style:solid;border-width:20px;border-image:url(img/panel.png) 76 fill/20px stretch;line-height:1.35}.pick .bot{width:84px}.pick small{font-size:13px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;justify-items:center;text-align:center}.days span{display:flex;flex-direction:column;align-items:center}.days .ico{width:32px;height:32px}.days small{font-size:13px;line-height:1.3}.days .later .ico{visibility:hidden}
+.parent .panel{padding:4px 10px 8px}.rep{list-style:none;display:flex;flex-direction:column;gap:8px}.rep li{display:flex;gap:10px}.rep b{flex:none;width:2.4em}.rep span{flex:1;min-width:0;line-height:1.4}.rep small{display:block;font-size:14px;color:#7A3A00}
 @media(prefers-reduced-motion:no-preference){#toast{transition:opacity .2s}.why{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}

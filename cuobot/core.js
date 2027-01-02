@@ -9,17 +9,21 @@ const D=(y,m,d)=>Date.UTC(y,m-1,d)/864e5;
 export const SEM_DAY={71:0,72:0,81:0,82:D(2027,6,1),91:D(2027,12,1),92:D(2028,3,1)}, NO_NEW=D(2028,4,15);
 // 夥伴：這幾科合計收服幾隻就加入
 export const BUDDY={cuo:null,mage:{tabs:['math'],n:1},raven:{tabs:['chinese','english'],n:2},stone:{tabs:['history','geography','civics'],n:3},alien:{tabs:['biology','physics','earth'],n:3}};
+// 四座島：夥伴加入，他的島就開
+export const ISLE={math:'mage',lang:'raven',social:'stone',nature:'alien'};
+export const isleOf=tab=>Object.keys(ISLE).find(k=>BUDDY[ISLE[k]].tabs.includes(tab))||'';
+export const isleOpen=(s,k)=>!k||s.met.includes(ISLE[k]);
 export const WEEK_GOAL=4, GRID_W=8, GRID_H=8, TILE_COUNT=16, FREE_TILES=4;
 export const KEY='cuobot.save.v1';
 // 凌晨四點才算換日，熬夜寫的算前一天
 export const dayOf=(t=Date.now())=>{const d=new Date(t-4*3600e3);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 export const weekOf=day=>Math.floor((day+3)/7); // 週一開始
-export const fresh=()=>({v:1,points:{},blocks:REWARD.start,base:Array(GRID_W*GRID_H).fill(-1),days:[],weeksPaid:[],trip:null,tripsToday:{day:0,n:0},lastDay:0,trips:0,quiet:false,seen:{},flags:[],long:{},open:[],buddy:'cuo',met:[],subs:{day:0,n:0},news:{day:0,n:0},bounty:{day:0,tab:''},deco:Array(GRID_W*GRID_H).fill(''),lands:[]});
+export const fresh=()=>({v:1,points:{},blocks:REWARD.start,base:Array(GRID_W*GRID_H).fill(-1),days:[],weeksPaid:[],trip:null,tripsToday:{day:0,n:0},lastDay:0,trips:0,quiet:false,seen:{},flags:[],long:{},open:[],buddy:'cuo',met:[],subs:{day:0,n:0},news:{day:0,n:0},bounty:{day:0,tab:''},deco:Array(GRID_W*GRID_H).fill(''),lands:[],hist:{},goal:'',scene:'',landScene:['','','','']});
 const int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
 export function clean(raw,bank){ // 壞掉的欄位當沒有，遊戲照樣打得開
   const s=fresh(); if(!raw||typeof raw!=='object'||raw.v!==1)return null;
   for(const [id,p] of Object.entries(raw.points||{})) if(bank.points[id]&&p&&int(p.step,0,6)&&int(p.best,0,7)&&int(p.due,0,1e6))
-    s.points[id]={step:p.step,best:p.best,due:p.due,miss:int(p.miss,0,999)?p.miss:0,used:[0,1,2].map(i=>int(p.used?.[i],0,1e6)?p.used[i]:0)};
+    s.points[id]={step:p.step,best:p.best,due:p.due,miss:int(p.miss,0,999)?p.miss:0,used:[0,1,2].map(i=>int(p.used?.[i],0,1e6)?p.used[i]:0),...(int(p.n,1,1e5)&&int(p.bad,0,p.n)?{n:p.n,bad:p.bad}:{})};
   if(int(raw.blocks,0,1e6))s.blocks=raw.blocks;
   const ids=new Set(bank.topics.map(t=>t.id)),used=new Set(),tiles=a=>Array.isArray(a)&&a.length===s.base.length?a.map(x=>int(x,-1,TILE_COUNT-1)?x:-1):null;
   const decos=(a,b)=>b.map((t,i)=>{const d=Array.isArray(a)?a[i]:'';if(t<0||!ids.has(d)||used.has(d))return '';used.add(d);return d});
@@ -27,6 +31,9 @@ export function clean(raw,bank){ // 壞掉的欄位當沒有，遊戲照樣打�
   if(Array.isArray(raw.lands))s.lands=raw.lands.slice(0,LAND_COST.length).map(l=>{const b=tiles(l?.base)||fresh().base;return {base:b,deco:decos(l?.deco,b)}});
   if(Array.isArray(raw.open))s.open=[...new Set(raw.open.filter(x=>ids.has(x)))];
   if(Array.isArray(raw.met))s.met=[...new Set(raw.met.filter(x=>BUDDY[x]))];
+  if(BUDDY[raw.goal]&&!s.met.includes(raw.goal))s.goal=raw.goal;
+  const sc=k=>ISLE[k]&&isleOpen(s,k)?k:'';s.scene=sc(raw.scene);s.landScene=[0,1,2,3].map(i=>sc(raw.landScene?.[i]));
+  for(const [d,h] of Object.entries(raw.hist||{}))if(/^\d{1,6}$/.test(d)&&h&&typeof h==='object'){const t={};for(const k of TABS)if(int(h.t?.[k]?.[1],1,9999)&&int(h.t[k][0],0,h.t[k][1]))t[k]=[h.t[k][0],h.t[k][1]];s.hist[d]={t,h:int(h.h,0,9999)?h.h:0,s:int(h.s,0,86400)?h.s:0}}
   if(raw.buddy in BUDDY&&buddyOpen(s,bank,raw.buddy))s.buddy=raw.buddy;
   for(const k of ['subs','news'])if(int(raw[k]?.day,0,1e6)&&int(raw[k]?.n,0,99))s[k]={day:raw[k].day,n:raw[k].n};
   if(int(raw.bounty?.day,0,1e6)&&TABS.includes(raw.bounty.tab))s.bounty={day:raw.bounty.day,tab:raw.bounty.tab};
@@ -71,8 +78,12 @@ const firstVariant=(p,n)=>{const want=n===2&&p.variants.some(x=>x.type==='catch'
 function newOrder(s,bank,day,max,scope){
   const q=TABS.map(tab=>{const ts=openTopics(s,bank,day,tab);const all=ts.flatMap(t=>t.points),use=scope?ts.filter(scope):ts;
     const left=[...use].sort((a,b)=>(started(s,b)>0)-(started(s,a)>0)||a.sem-b.sem).flatMap(t=>t.points.filter(id=>!s.points[id]).sort((a,b)=>bank.points[a].low-bank.points[b].low)); // 同一單元先教有簡單題的
-    return {n:all.filter(id=>s.points[id]).length,all:all.length,left}}).filter(x=>x.left.length);
-  const out=[];while(out.length<max){const c=q.filter(x=>x.left.length).sort((a,b)=>a.n/a.all-b.n/b.all)[0];if(!c)break;out.push(c.left.shift());c.n++}return out}
+    return {tab,n:all.filter(id=>s.points[id]).length,all:all.length,left}}).filter(x=>x.left.length);
+  // 有目標夥伴時，每趟先留最多兩個新的給他那幾科，同一單元湊滿兩個才換下一個（收服要兩個）
+  const aim=!scope&&BUDDY[s.goal],ts=aim?openTopics(s,bank,day).filter(t=>aim.tabs.includes(t.tab)):[],out=[];
+  if(aim&&ts.filter(t=>started(s,t)>=2).length<=aim.n){const pick=ts.filter(t=>started(s,t)<2&&!tooFar(s,bank,day,t.tab)).sort((a,b)=>started(s,b)-started(s,a)||a.sem-b.sem);
+    for(const t of pick){const c=q.find(x=>x.tab===t.tab);for(const id of c?c.left.filter(id=>t.points.includes(id)).slice(0,2-started(s,t)):[])if(out.length<Math.min(2,max)){out.push(id);c.left.splice(c.left.indexOf(id),1);c.n++}}}
+  while(out.length<max){const c=q.filter(x=>x.left.length).sort((a,b)=>a.n/a.all-b.n/b.all)[0];if(!c)break;out.push(c.left.shift());c.n++}return out}
 const used=(c,day)=>c.day===day?c.n:0;
 export const canMain=(s,day)=>used(s.tripsToday,day)<1;
 export const subsLeft=(s,day)=>Math.max(0,SUB_MAX-used(s.subs,day));
@@ -119,13 +130,22 @@ export function startTrip(s,bank,day,r=Math.random,{kind='main',tab='',unit=''}=
   if(first&&!fill.length)return mk(srs.sort((a,b)=>bank.points[a].low-bank.points[b].low).map((pid,n)=>[pid,firstVariant(bank.points[pid],n),modes.get(pid)]));
   return mk(ramp(s,bank,[...modes.keys()].map(pid=>[pid,pv(pid),modes.get(pid)]),r));
 }
-export function answer(s,bank,choice,{hint=false,day,r=Math.random}){
+// 答錯的觀念趟尾再考一次：換同一個知識點的另一題，不能比原本難；真的沒有才出原題
+const again=(s,t,it,vs,r)=>{const u=s.points[it.pid]?.used||[0,0,0];let c=[0,1,2].filter(i=>lv(vs[i])<=lv(vs[it.v])&&!t.items.some(x=>x.pid===it.pid&&x.v===i));
+  if(!c.length)return {pid:it.pid,v:it.v,order:shuffle(it.order,r),mode:'retry'};
+  const m=Math.min(...c.map(i=>u[i]));c=c.filter(i=>u[i]===m);return {pid:it.pid,v:c[Math.floor(r()*c.length)],order:shuffle(it.order,r),mode:'retry'}};
+// 每天的作答紀錄，給家長頁用：各科第一次作答的對錯、看提示幾次、花幾秒。留 400 天
+function note(s,day,tab,ok,mode,hint,sec){const h=s.hist[day]??={t:{},h:0,s:0};h.s=Math.min(86400,h.s+Math.max(0,Math.min(90,Math.round(sec)||0)));
+  if(mode!=='retry'){const a=h.t[tab]??=[0,0];a[1]++;if(ok)a[0]++;if(hint)h.h++}
+  for(const d of Object.keys(s.hist))if(d<day-400)delete s.hist[d]}
+export function answer(s,bank,choice,{hint=false,day,r=Math.random,sec=0}){
   const t=s.trip,it=t.items[t.i],q=bank.points[it.pid].variants[it.v],ok=it.order[choice]===q.a;
-  const old=s.points[it.pid];
+  const old=s.points[it.pid],vs=bank.points[it.pid].variants;note(s,day,bank.points[it.pid].tab,ok,it.mode,hint,sec);
   if(t.kind==='free'){ // 純練習：不建立、不加分，只有答錯會讓已經學過的提早回來
-    if(old&&!ok)old.due=Math.min(old.due,day+1);if(!ok&&it.mode!=='retry')t.items.push({pid:it.pid,v:it.v,order:shuffle(it.order,r),mode:'retry'});
+    if(old&&!ok)old.due=Math.min(old.due,day+1);if(!ok&&it.mode!=='retry')t.items.push(again(s,t,it,vs,r));
     t.log.push({pid:it.pid,ok,mode:it.mode});t.i++;return {ok,correct:it.order.indexOf(q.a),q,ups:[],gain:0,mode:it.mode}}
   const p=old||{step:0,best:0,due:day+1,miss:0,used:[0,0,0]};p.used=[...p.used];p.used[it.v]=day;if(!old)s.news={day,n:used(s.news,day)+1};
+  if(it.mode!=='retry'){p.n=(p.n||0)+1;p.bad=(p.bad||0)+(ok?0:1)}
   const before=p.best,stubborn=p.miss>=3;
   if(it.mode==='retry'){if(ok){p.best=Math.max(p.best,1);p.step=Math.max(p.step,1)}}
   else if(it.mode==='practice'){if(!ok)p.due=Math.min(p.due,day+1)} // 還沒到期：答對不加階，答錯明天再考
@@ -134,7 +154,7 @@ export function answer(s,bank,choice,{hint=false,day,r=Math.random}){
     else{p.step=Math.min(6,p.step+1);p.best=Math.max(p.best,p.step);p.due=day+GAPS[p.step-1]}
   }else{p.miss++;p.step=p.step>=4?p.step-2:Math.min(p.step,1);p.due=day+1} // 已經記牢的只退兩階
   s.points[it.pid]=p;
-  if(!ok&&it.mode!=='retry')t.items.push({pid:it.pid,v:it.v,order:shuffle(it.order,r),mode:'retry'});
+  if(!ok&&it.mode!=='retry')t.items.push(again(s,t,it,vs,r));
   let gain=0;const ups=[];for(const [k,n] of Object.entries(TIER))if(before<n&&p.best>=n){gain+=REWARD[k];ups.push(k)}
   if(t.kind==='sub'&&t.tab===s.bounty.tab&&s.bounty.day===day)gain*=2;
   s.blocks+=gain;t.gain+=gain;t.log.push({pid:it.pid,ok,mode:it.mode});t.i++;
@@ -153,6 +173,12 @@ export function finishTrip(s,day){
 }
 export const daysThisWeek=(s,day)=>s.days.filter(d=>weekOf(d)===weekOf(day)).length;
 export const safeDay=(s,day)=>Math.max(day,s.lastDay||0); // 手機時間被往回調也不會亂
+// 家長頁的數字：最近 30 天各科第一次作答、今天該複習幾題、一直錯的知識點
+export function report(s,bank,day,span=30){
+  const ds=Object.keys(s.hist).map(Number).filter(d=>d<=day).sort((a,b)=>a-b),near=ds.filter(d=>d>day-span),two=ds.filter(d=>d>day-14);
+  const tabs=TABS.map(tab=>{const a=near.reduce((a,d)=>{const x=s.hist[d].t[tab];return x?[a[0]+x[0],a[1]+x[1]]:a},[0,0]);return {tab,ok:a[0],n:a[1],due:dueIn(s,bank,day,tab)}});
+  const weak=Object.entries(s.points).filter(([,p])=>p.bad>0&&p.step<4&&(p.miss>0||p.bad>1)).sort(([,a],[,b])=>(b.miss>0)-(a.miss>0)||b.bad-a.bad||b.bad/b.n-a.bad/a.n).slice(0,5).map(([pid,p])=>({pid,n:p.n,bad:p.bad}));
+  return {since:ds[0]??null,tabs,weak,came:new Set([...ds,...s.days]),min:two.length?Math.round(two.reduce((a,d)=>a+s.hist[d].s,0)/two.length/60):0,hints:near.reduce((a,d)=>a+s.hist[d].h,0)}}
 // 怪物型態：0 沒遇見、1 遇見、2 收服、3 進化、4 終極
 export function monster(s,topic){const b=topic.points.map(id=>s.points[id]?.best||0),n=k=>b.filter(x=>x>=k).length;
   const stage=n(6)===b.length?4:n(4)>=b.length-1?3:n(2)>=2?2:n(1)>=1?1:0;return {stage,pips:b.map(x=>x>=6?4:x>=4?3:x>=2?2:x>=1?1:0)}}
