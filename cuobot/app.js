@@ -1,4 +1,4 @@
-import * as C from './core.js?v=4';import {TAB,SEM,SEM_LONG,STAGE,TILES,L,UI} from './lines.js?v=4';import {BUDDIES,ORDER} from './buddies.js?v=4';import {UNITS} from './data.js?v=4';import {LONG,WCHECK} from './long.js?v=4';
+import * as C from './core.js?v=5';import {TAB,SEM,SEM_LONG,STAGE,TILES,L,UI} from './lines.js?v=5';import {BUDDIES,ORDER} from './buddies.js?v=5';import {UNITS} from './data.js?v=5';import {LONG,WCHECK} from './long.js?v=5';
 const bank=C.makeBank(UNITS),TOPIC=Object.fromEntries(bank.topics.map(t=>[t.id,t])),$=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SU='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻',SD='₀₁₂₃₄₅₆₇₈₉',rich=s=>esc(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,x=>`<sup>${[...x].map(c=>'0123456789+−'[SU.indexOf(c)]).join('')}</sup>`).replace(/[₀-₉]+/g,x=>`<sub>${[...x].map(c=>SD.indexOf(c)).join('')}</sub>`); // 字型沒有小字的上標下標，改用排版做
@@ -28,7 +28,7 @@ function toast(t){const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>`;e.cla
 function go(s){screen=s;app.className=s;app.innerHTML=({home,quiz,result,album,base,tabs,units,buddies,longs,long}[s])();scrollTo(0,0)}
 function home(){const d=today(),n=C.daysThisWeek(S,d),main=C.canTrip(S,d),sub=C.subsLeft(S,d)>0,newbie=S.trips===0,away=S.lastDay&&d-S.lastDay>=4;
  const line=newbie?L.first[0]:!main&&!sub?say('rest'):away?say('back'):say('home'),bt=C.bountyTab(S,bank,d),ready=ORDER.length-1>S.met.length&&ORDER.find(b=>b!=='cuo'&&!S.met.includes(b)&&C.buddyOpen(S,bank,b));
- return `<img class="logo" src="img/logo.webp" alt="阿錯修復計畫">
+ return `<img class="logo" src="img/logo.webp" alt="魯哥科目變厲害">
  ${newbie?'<div class="stats"></div>':`<div class="stats"><p class="tag"><span>修復度 ${C.repair(S,bank,d)}%</span></p><p class="tag cells" aria-label="本週 ${n} 天，目標 4 天"><span>本週</span>${[0,1,2,3].map(i=>`<i class="ico i7 ${i<n?'':'off'}"></i>`).join('')}</p></div>`}
  <div class="stageArea">${S.quiet&&!newbie?'':`<p class="bubble big"><span>${esc(line)}</span></p>`}${face(newbie?3:!main&&!sub?6:1)}</div>
  <div class="dock">${main?btn('trip',S.trip?UI.resume:UI.go,'primary'):''}
