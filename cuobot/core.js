@@ -13,18 +13,18 @@ export const BUDDY={cuo:null,mage:{tabs:['math'],n:1},raven:{tabs:['chinese','en
 export const ISLE={math:'mage',lang:'raven',social:'stone',nature:'alien'};
 export const isleOf=tab=>Object.keys(ISLE).find(k=>BUDDY[ISLE[k]].tabs.includes(tab))||'';
 export const isleOpen=(s,k)=>!k||s.met.includes(ISLE[k]);
-export const WEEK_GOAL=4, GRID_W=8, GRID_H=8, TILE_COUNT=16, FREE_TILES=4;
+export const WEEK_GOAL=4, GRID_W=8, GRID_H=8, BASE_TILES=16, SET_TILES=8, TILE_COUNT=BASE_TILES+4*SET_TILES, FREE_TILES=4, LOOK=[25,50,75];
 export const KEY='cuobot.save.v1';
 // 凌晨四點才算換日，熬夜寫的算前一天
 export const dayOf=(t=Date.now())=>{const d=new Date(t-4*3600e3);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 export const weekOf=day=>Math.floor((day+3)/7); // 週一開始
-export const fresh=()=>({v:1,points:{},blocks:REWARD.start,base:Array(GRID_W*GRID_H).fill(-1),days:[],weeksPaid:[],trip:null,tripsToday:{day:0,n:0},lastDay:0,trips:0,quiet:false,mute:false,seen:{},flags:[],long:{},open:[],buddy:'cuo',met:[],subs:{day:0,n:0},news:{day:0,n:0},bounty:{day:0,tab:''},deco:Array(GRID_W*GRID_H).fill(''),lands:[],hist:{},goal:'',scene:'',landScene:['','','','']});
+export const fresh=()=>({v:1,points:{},blocks:REWARD.start,base:Array(GRID_W*GRID_H).fill(-1),days:[],weeksPaid:[],trip:null,tripsToday:{day:0,n:0},lastDay:0,trips:0,quiet:false,mute:false,seen:{},flags:[],long:{},open:[],buddy:'cuo',met:[],subs:{day:0,n:0},news:{day:0,n:0},bounty:{day:0,tab:''},deco:Array(GRID_W*GRID_H).fill(''),lands:[],hist:{},goal:'',scene:'',landScene:['','','',''],look:0});
 const int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
 export function clean(raw,bank){ // 壞掉的欄位當沒有，遊戲照樣打得開
   const s=fresh(); if(!raw||typeof raw!=='object'||raw.v!==1)return null;
   for(const [id,p] of Object.entries(raw.points||{})) if(bank.points[id]&&p&&int(p.step,0,6)&&int(p.best,0,7)&&int(p.due,0,1e6))
     s.points[id]={step:p.step,best:p.best,due:p.due,miss:int(p.miss,0,999)?p.miss:0,used:[0,1,2].map(i=>int(p.used?.[i],0,1e6)?p.used[i]:0),...(int(p.n,1,1e5)&&int(p.bad,0,p.n)?{n:p.n,bad:p.bad}:{})};
-  if(int(raw.blocks,0,1e6))s.blocks=raw.blocks;
+  if(int(raw.blocks,0,1e6))s.blocks=raw.blocks;if(int(raw.look,0,LOOK.length))s.look=raw.look;
   const ids=new Set(bank.topics.map(t=>t.id)),used=new Set(),tiles=a=>Array.isArray(a)&&a.length===s.base.length?a.map(x=>int(x,-1,TILE_COUNT-1)?x:-1):null;
   const decos=(a,b)=>b.map((t,i)=>{const d=Array.isArray(a)?a[i]:'';if(t<0||!ids.has(d)||used.has(d))return '';used.add(d);return d});
   s.base=tiles(raw.base)||s.base;s.deco=decos(raw.deco,s.base);
@@ -190,11 +190,21 @@ export const nearest=(s,bank)=>bank.topics.map(t=>({t,stage:monster(s,t).stage,n
 export const repair=(s,bank,day)=>{const ids=openTopics(s,bank,day).flatMap(t=>t.points);return Math.ceil(100*ids.reduce((a,id)=>a+Math.min(s.points[id]?.best||0,4),0)/(ids.length*4))};
 export const caught=(s,bank,tabs)=>bank.topics.filter(t=>(!tabs||tabs.includes(t.tab))&&monster(s,t).stage>=2).length;
 export const buddyOpen=(s,bank,b)=>!BUDDY[b]||caught(s,bank,BUDDY[b].tabs)>=BUDDY[b].n;
-export const tilesOpen=(s,bank)=>Math.min(TILE_COUNT,FREE_TILES+caught(s,bank));
+// 阿錯的外觀：修復度跨過 25、50、75 各換一次。新學期開放會讓修復度變低，換過的不倒退
+export const lookOf=(s,bank,day)=>{const r=repair(s,bank,day);return Math.max(s.look,LOOK.filter(x=>r>=x).length)};
+// 前 16 種方塊看收服幾隻；後面每座島 8 種，看那座島的科目進化幾隻
+export const tilesOpen=(s,bank)=>Math.min(BASE_TILES,FREE_TILES+caught(s,bank));
+export const evolved=(s,bank,k)=>bank.topics.filter(t=>isleOf(t.tab)===k&&monster(s,t).stage>=3).length;
+const setOf=i=>Object.keys(ISLE)[Math.floor((i-BASE_TILES)/SET_TILES)];
+export const tileOpen=(s,bank,i)=>i<BASE_TILES?i<tilesOpen(s,bank):(i-BASE_TILES)%SET_TILES<evolved(s,bank,setOf(i));
+// 這趟新解鎖哪些方塊；up 是 finishTrip 給的升級清單
+export function newTiles(s,bank,up){const out=[],add=(from,had,now,max)=>{for(let i=had;i<Math.min(now,max);i++)out.push(from+i)},n=(st,k)=>up.filter(([pid,x])=>x===st&&(!k||isleOf(bank.points[pid].tab)===k)).length;
+  const c=FREE_TILES+caught(s,bank);add(0,c-n(2),c,BASE_TILES);
+  Object.keys(ISLE).forEach((k,i)=>{const e=evolved(s,bank,k);add(BASE_TILES+i*SET_TILES,e-n(3,k),e,SET_TILES)});return out}
 export const landOf=(s,n)=>n?s.lands[n-1]:s;
 export function buyLand(s){const c=LAND_COST[s.lands.length];if(!c||s.blocks<c)return false;s.blocks-=c;const f=fresh();s.lands.push({base:f.base,deco:f.deco});return true}
 export function place(s,bank,cell,tile,n=0){ // 放一塊花一塊，拆掉全額還
-  const l=landOf(s,n);if(!l||!int(cell,0,l.base.length-1)||!int(tile,-1,tilesOpen(s,bank)-1)||l.base[cell]===tile)return false;
+  const l=landOf(s,n);if(!l||!int(cell,0,l.base.length-1)||!int(tile,-1,TILE_COUNT-1)||tile>=0&&!tileOpen(s,bank,tile)||l.base[cell]===tile)return false;
   const cost=(tile>=0?1:0)-(l.base[cell]>=0?1:0);if(s.blocks<cost)return false;s.blocks-=cost;l.base[cell]=tile;if(tile<0)l.deco[cell]='';return true}
 export function settle(s,bank,cell,id,n=0){ // 收服的怪物站到有方塊的格子上，每隻只有一個家；再點一次收回
   const l=landOf(s,n),t=bank.topics.find(x=>x.id===id);if(!l||!int(cell,0,l.base.length-1))return false;

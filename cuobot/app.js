@@ -1,4 +1,4 @@
-import * as C from './core.js?v=8';import {TAB,SEM,SEM_LONG,STAGE,TILES,L,UI} from './lines.js?v=8';import {BUDDIES,ORDER} from './buddies.js?v=8';import {UNITS} from './data.js?v=8';import {LONG,WCHECK} from './long.js?v=8';
+import * as C from './core.js?v=9';import {TAB,SEM,SEM_LONG,STAGE,TILES,SETS,LOOKS,L,UI} from './lines.js?v=9';import {BUDDIES,ORDER} from './buddies.js?v=9';import {UNITS} from './data.js?v=9';import {LONG,WCHECK} from './long.js?v=9';
 const bank=C.makeBank(UNITS),TOPIC=Object.fromEntries(bank.topics.map(t=>[t.id,t])),$=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SU='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻',SD='₀₁₂₃₄₅₆₇₈₉',rich=s=>esc(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,x=>`<sup>${[...x].map(c=>'0123456789+−'[SU.indexOf(c)]).join('')}</sup>`).replace(/[₀-₉]+/g,x=>`<sub>${[...x].map(c=>SD.indexOf(c)).join('')}</sub>`); // 字型沒有小字的上標下標，改用排版做
@@ -6,17 +6,17 @@ const SU='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻',SD='₀₁₂₃₄₅₆₇₈₉'
 const qs=new URLSearchParams(location.search),shift=Math.max(0,Math.min(900,parseInt(qs.get('day'))||0)),MEM=qs.has('mem'),ALL=qs.has('all')&&MEM; // ?mem=1&all=1 給家長看全部角色與怪物
 const ISLES={'':'修理工坊',math:'齒輪鐘塔',lang:'浮空書庫',social:'古城港市',nature:'溫室觀星台'}; // 四座島，夥伴加入就開
 const NEAR={mage:'數學',raven:'國英',stone:'史地公',alien:'自然'};
-let pv=null,t0=Date.now(),storageOk=true,lost=false,screen='home',last=null,res=null,hint=false,tile=0,lastSay={},grade=0,curTab='math',land=0,baseMode='tile',guest='',heard=false,lkind='math',lg=null;
+let pv=null,t0=Date.now(),storageOk=true,lost=false,screen='home',last=null,res=null,hint=false,tile=0,tset=0,lastSay={},grade=0,curTab='math',land=0,baseMode='tile',guest='',heard=false,lkind='math',lg=null;
 const today=()=>C.safeDay(S,C.dayOf()+shift);
 function load(){let t=null;try{t=localStorage.getItem(C.KEY)}catch{storageOk=false}
  if(!t)return null;try{const s=C.clean(JSON.parse(t),bank);if(s)return s}catch{}try{localStorage.setItem(C.KEY+'.broken',t)}catch{}return null}
 function save(){if(MEM)return;try{localStorage.setItem(C.KEY,JSON.stringify(S));storageOk=true}catch{if(storageOk)toast(UI.noSave);storageOk=false}}
 let S=load()||C.fresh();
-if(ALL){S.trips=1;S.blocks=600;S.open=bank.topics.map(t=>t.id);S.met=ORDER.slice(1);bank.ids.forEach((id,i)=>S.points[id]={step:[2,4,6][(i/20|0)%3],best:[2,4,6][(i/20|0)%3],due:1e5,miss:0,used:[1,0,0]})}
+if(ALL){S.trips=1;S.look=3;S.blocks=600;S.open=bank.topics.map(t=>t.id);S.met=ORDER.slice(1);bank.ids.forEach((id,i)=>S.points[id]={step:[2,4,6][(i/20|0)%3],best:[2,4,6][(i/20|0)%3],due:1e5,miss:0,used:[1,0,0]})}
 if(!MEM)addEventListener('storage',e=>{if(e.key===C.KEY&&e.newValue){const s=load();if(s){S=s;last=null;closeModal();go('home')}}});
 const B=()=>BUDDIES[S.buddy]||BUDDIES.cuo;
 const say=k=>{const a=B()[k]||L[k];let x;do x=a[Math.floor(Math.random()*a.length)];while(a.length>1&&x===lastSay[k]);lastSay[k]=x;return x};
-const faceOf=(b,n,cls='')=>`<div class="bot bot${n} ${cls}" style="background-image:url(img/${b==='cuo'?'bot':'buddy-'+b}.webp)" role="img" aria-label="${BUDDIES[b].name}"></div>`,face=n=>faceOf(S.buddy,n);
+const faceOf=(b,n,cls='',k=S.look)=>`<div class="bot bot${n} ${cls}" style="background-image:url(img/${b==='cuo'?'bot'+(k?k+1:''):'buddy-'+b}.webp)" role="img" aria-label="${BUDDIES[b].name}"></div>`,face=n=>faceOf(S.buddy,n);
 const talk=(n,text)=>`<div class="talk">${face(n)}${S.quiet?'':`<p class="bubble"><span>${esc(text)}</span></p>`}</div>`;
 const monBg=(id,stage)=>`background-image:url(img/${TOPIC[id].sheet}.webp);background-position:${Math.max(0,stage-2)*50}% ${TOPIC[id].row*33.3333}%`;
 const mon=(id,stage,cls='')=>`<div class="mon ${cls} ${stage?'':'shadow'}" style="${monBg(id,stage)}" role="img" aria-label="${stage?TOPIC[id].mon:'還沒遇見的怪物'}"></div>`;
@@ -87,7 +87,7 @@ function quiz(){const t=S.trip,it=t.items[t.i-(last?1:0)],p=bank.points[it.pid],
  :it.mode==='retry'||showHint?'':`<button class="link" data-act="hint">${UI.hint}</button>`}`}
 function result(){const r=res,tops=[...new Set(r.pids.map(id=>bank.points[id].topic))],d=today(),free=r.kind==='free',sub=C.subsLeft(S,d);
  return `<div class="stageArea">${S.quiet?'':`<p class="bubble big"><span>${esc(say(r.week?'week':'done'))}</span></p>`}${face(r.week?4:6)}</div>
- <section class="panel"><h2>這趟遇到的怪物</h2><div class="met">${tops.map(id=>{const st=stageOf(id),u=Math.max(0,...(r.up||[]).filter(x=>bank.points[x[0]].topic===id).map(x=>x[1]));return `<div class="mk ${u?'new':''}">${mon(id,st)}<small>${u?['','','這趟收服！','這趟進化！','變終極體！'][u]:st===4?'終極體':`差 ${C.need(S,TOPIC[id])} 個${['收服','收服','進化','終極'][st]}`}</small></div>`}).join('')}</div><p class="center">答對 ${r.right}／${r.total}${free?'':`，方塊 ＋${r.gain}`}</p><p class="center">${free?'這趟是自由練習，不算進度。':r.bounty?'懸賞完成，方塊加倍了。':UI.tomorrow}</p></section>
+ <section class="panel"><h2>這趟遇到的怪物</h2><div class="met">${tops.map(id=>{const st=stageOf(id),u=Math.max(0,...(r.up||[]).filter(x=>bank.points[x[0]].topic===id).map(x=>x[1]));return `<div class="mk ${u?'new':''}">${mon(id,st)}<small>${u?['','','這趟收服！','這趟進化！','變終極體！'][u]:st===4?'終極體':`差 ${C.need(S,TOPIC[id])} 個${['收服','收服','進化','終極'][st]}`}</small></div>`}).join('')}</div><p class="center">答對 ${r.right}／${r.total}${free?'':`，方塊 ＋${r.gain}`}</p>${(x=>x.length?`<p class="center got">${x.map(i=>`<i class="tile" style="${tileBg(i)}"></i>`).join('')}<span>解鎖新方塊：${x.map(i=>TILES[i]).join('、')}</span></p>`:'')(C.newTiles(S,bank,r.up||[]))}<p class="center">${free?'這趟是自由練習，不算進度。':r.bounty?'懸賞完成，方塊加倍了。':UI.tomorrow}</p></section>
  ${S.seen.install?'':`<section class="panel dark"><p>${UI.install}</p></section>`}
  <div class="dock">${r.kind==='main'&&sub?btn('tabs',UI.pick,'primary')+btn('base',`去蓋基地（方塊 ${S.blocks}）`):btn('base',`去蓋基地（方塊 ${S.blocks}）`,'primary')}${btn('home',UI.home)}</div>`}
 function album(){const d=today();return `<header>${ico(6,'home','回主畫面')}<h1>圖鑑</h1><p class="tag"><span>已收服 ${C.caught(S,bank)} 隻</span></p></header>${Object.keys(SEM).map(k=>{const ts=bank.topics.filter(t=>t.sem==k),open=ts.filter(t=>C.isOpen(S,t,d)),got=ts.filter(t=>stageOf(t.id)>=2).length;
@@ -95,15 +95,15 @@ function album(){const d=today();return `<header>${ico(6,'home','回主畫面')}
 function monCard(id){const t=TOPIC[id],m=C.monster(S,t),d=today(),o=C.isOpen(S,t,d),sub=C.subsLeft(S,d),lore=(t.lore||[]).map((x,i)=>m.stage>=i+2?`<p class="lore">${rich(x.replaceAll('阿錯',B().name))}</p>`:'').join('');learned('album');
  openModal(`${mon(id,m.stage,'bigmon')}<h2>${m.stage?t.mon:'還沒遇見'}</h2><p class="center">${TAB[t.tab]}・${esc(t.name)}・${STAGE[m.stage]}</p>${o?`<ul>${t.points.map((pid,i)=>`<li><span>${m.pips[i]?esc(bank.points[pid].name):'？？？'}</span><em>${['未知','遇見','記住','記牢','忘不掉'][m.pips[i]]}</em></li>`).join('')}</ul>${lore}<p class="small">記住 2 個收服，記牢 ${m.pips.length-1} 個進化，${m.pips.length} 個都忘不掉就是終極體。</p>
  ${sub?btn('sub',UI.practice,'primary','unit:'+id):`<p class="small">${UI.subNone}</p>`}${btn('free',UI.free,'','unit:'+id)}<p class="small">${UI.freeNote}</p>`:`<p class="center">${UI.notYet}</p>${btn('openunit',UI.openIt,'primary',id)}`}${btn('close','關閉')}`)}
-function base(){const open=C.tilesOpen(S,bank);if(tile>=open)tile=0;if(land>S.lands.length)land=0;const l=C.landOf(S,land),cost=C.LAND_COST[S.lands.length],mine=bank.topics.filter(t=>stageOf(t.id)>=2),homes=new Set([S,...S.lands].flatMap(x=>x.deco));
+function base(){const can=i=>C.tileOpen(S,bank,i),isle=Object.keys(C.ISLE)[tset-1],ids=TILES.map((_,i)=>i).filter(i=>tset?i>=8+tset*8&&i<16+tset*8:i<16),shut=ids.find(i=>!can(i));if(tile>=0&&!can(tile))tile=0;if(land>S.lands.length)land=0;const l=C.landOf(S,land),cost=C.LAND_COST[S.lands.length],mine=bank.topics.filter(t=>stageOf(t.id)>=2),homes=new Set([S,...S.lands].flatMap(x=>x.deco));
  return `<header>${ico(6,'home','回主畫面')}<h1>基地</h1><p class="tag"><span>方塊 ${S.blocks}</span></p></header>${baseMode==='tile'?S.seen.place?'':teach('place',UI.teachPlace):S.seen.settle?'':teach('settle',UI.teachSettle)}
  ${S.lands.length?`<div class="seg" role="group" aria-label="換一塊地">${[S,...S.lands].map((_,i)=>`<button class="segb ${land===i?'on':''}" data-act="land" data-arg="${i}" aria-pressed="${land===i}">第 ${i+1} 塊地</button>`).join('')}</div>`:''}
  <div class="world">${l.base.map((b,i)=>`<button class="cell" data-act="place" data-arg="${i}" aria-label="第 ${Math.floor(i/8)+1} 排第 ${i%8+1} 格，${b<0?'空的':TILES[b]}${l.deco[i]?'，住著'+TOPIC[l.deco[i]].mon:''}" style="${b<0?'':tileBg(b)}">${l.deco[i]?`<i class="mon" style="${monBg(l.deco[i],stageOf(l.deco[i]))}"></i>`:''}</button>`).join('')}</div>
  <section class="panel"><div class="seg in" role="group" aria-label="要放什麼">${[['tile','方塊'],['mon','怪物']].map(([k,x])=>`<button class="segb ${baseMode===k?'on':''}" data-act="bmode" data-arg="${k}" aria-pressed="${baseMode===k}">${x}</button>`).join('')}</div>
- ${baseMode==='tile'?`<div class="palette">${TILES.map((n,i)=>`<button class="swatch ${tile===i?'on':''}" ${i<open?'':'disabled'} data-act="tile" data-arg="${i}" aria-label="${n}${i<open?'':'，還沒解鎖'}" aria-pressed="${tile===i}" style="${tileBg(i)}">${i<open?'':pic(11)}</button>`).join('')}</div>
- <p class="center">${tile<0?'拆除中：點方塊拿回來':`手上是：${TILES[tile]}`}${open<16?'。收服怪物會解鎖新方塊':''}</p>`:`<div class="guests">${mine.map(t=>`<button class="guest ${guest===t.id?'on':''} ${homes.has(t.id)?'home':''}" data-act="guest" data-arg="${t.id}" aria-pressed="${guest===t.id}" aria-label="${t.mon}${homes.has(t.id)?'，已經住在基地':''}">${mon(t.id,stageOf(t.id))}</button>`).join('')||'<p class="center">收服怪物之後，牠們就能住進來。</p>'}</div>${mine.length?`<p class="center">${guest?`請 ${TOPIC[guest].mon} 住哪裡？點一格方塊。`:'先點一隻怪物。'}</p>`:''}`}</section>
+ ${baseMode==='tile'?`<div class="sets" role="group" aria-label="哪一套方塊">${SETS.map(([n,p],i)=>`<button class="set ${tset===i?'on':''}" data-act="tset" data-arg="${i}" aria-pressed="${tset===i}"><i class="tile" style="${tileBg(p)}"></i><small>${n}</small></button>`).join('')}</div><div class="palette">${ids.map(i=>`<button class="swatch ${tile===i?'on':''}" ${can(i)?'':'disabled'} data-act="tile" data-arg="${i}" aria-label="${TILES[i]}${can(i)?'':'，還沒解鎖'}" aria-pressed="${tile===i}" style="${tileBg(i)}">${can(i)?'':pic(11)}</button>`).join('')}</div>
+ <p class="center">${tile<0?'拆除中：點方塊拿回來':`手上是：${TILES[tile]}`}</p>${shut===undefined?'':`<p class="center small">${tset?`再讓 1 隻${C.BUDDY[C.ISLE[isle]].tabs.map(t=>TAB[t]).join('、')}怪物進化`:'再收服 1 隻怪物'}，就解鎖「${TILES[shut]}」</p>`}`:`<div class="guests">${mine.map(t=>`<button class="guest ${guest===t.id?'on':''} ${homes.has(t.id)?'home':''}" data-act="guest" data-arg="${t.id}" aria-pressed="${guest===t.id}" aria-label="${t.mon}${homes.has(t.id)?'，已經住在基地':''}">${mon(t.id,stageOf(t.id))}</button>`).join('')||'<p class="center">收服怪物之後，牠們就能住進來。</p>'}</div>${mine.length?`<p class="center">${guest?`請 ${TOPIC[guest].mon} 住哪裡？點一格方塊。`:'先點一隻怪物。'}</p>`:''}`}</section>
  ${baseMode==='tile'?btn('tile',tile<0?'回到放方塊':'拆除','',tile<0?0:-1):''}${cost?`<button class="btn" data-act="buy" ${S.blocks<cost?'disabled':''}><span>${UI.newLand}（${cost} 方塊）</span></button>`:''}${S.met.length?btn('landscene',`${UI.landScene}（${ISLES[S.landScene[land]]}）`):''}`}
-const tileBg=i=>`background-image:url(img/tiles.webp);background-position:${(i%4)*33.3333}% ${Math.floor(i/4)*33.3333}%`;
+const tileBg=i=>`background-image:url(img/tiles${['','2','3'][i>>4]}.webp);background-position:${(i%4)*33.3333}% ${Math.floor(i%16/4)*33.3333}%`;
 function settings(){openModal(`<h2>設定</h2>${btn('mute',S.mute?UI.muteOn:UI.muteOff)}${btn('quiet',S.quiet?UI.quietOn:UI.quietOff)}${btn('how',UI.how)}${btn('save',UI.save)}${btn('load',UI.load)}${btn('share',UI.share)}${btn('parent',UI.parent)}${btn('teach',UI.again)}<button class="link" data-act="askreset">${UI.reset}</button>${btn('close','關閉','primary')}`)}
 function pause(){openModal(`<h2>暫停</h2><p class="center">進度已經存好了。</p>${btn('close',UI.cont,'primary')}${btn('how',UI.how)}${btn('askhome',UI.home)}`)}
 const how=()=>openModal(`<h2>${UI.how}</h2><ol>${UI.howto.map(x=>`<li>${x}</li>`).join('')}</ol>${btn('close','知道了','primary')}`);
@@ -132,6 +132,9 @@ let want=null; // 有一趟沒打完時，先問要接著打還是換掉
 const choose=(kind,arg)=>{const [k,v]=arg.split(':'),opt={kind,[k]:v};learned('tabs');if(S.trip){want=opt;return openModal(`<h2>${UI.unfinished}</h2><p class="center">已經答過的都記好了。</p>${btn('trip',UI.keepOld,'primary')}${btn('swap',UI.dropOld)}${btn('close','取消')}`)}if(begin(opt))return;if(kind==='sub'&&begin({...opt,kind:'free'}))toast(UI.toFree);else toast('這裡現在沒有題目可以出')};
 function newBuddy(){const b=ORDER.find(b=>b!=='cuo'&&!S.met.includes(b)&&C.buddyOpen(S,bank,b));if(!b)return;S.met.push(b);if(S.goal===b)S.goal='';if(!S.goal)delete S.seen.goal;save();const k=Object.keys(C.ISLE).find(k=>C.ISLE[k]===b);sound('join',.3);
  fx('join',`<i class="isleBg" style="background-image:url(img/isle-${k}.webp)"></i><div class="two">${faceOf(b,1,'from')}${faceOf(b,4,'to')}</div><p class="bubble big"><span>${BUDDIES[b].name}來了！${ISLES[k]}開放</span></p>`,3400,()=>openModal(`${faceOf(b,1,'bigmon')}<h2>${BUDDIES[b].name}想加入</h2><p class="center">${BUDDIES[b].join}</p><p class="center">新的島也開了：${ISLES[Object.keys(C.ISLE).find(k=>C.ISLE[k]===b)]}</p>${btn('move','換他上場，去他的島','primary',b)}${btn('close','先不要')}`));return true}
+// 修復度跨過門檻：舊外觀換成新外觀，只播一次
+function newLook(){const n=C.lookOf(S,bank,today()),old=S.look;if(n<=old)return;S.look=n;save();sound('join',.3);
+ fx('up',`<div class="two">${faceOf('cuo',1,'from',old)}${faceOf('cuo',4,'to')}${sparks()}</div><p class="bubble big"><span>${LOOKS[n][0]}！</span></p><i class="flash"></i>`,2600,()=>{go(screen);openModal(`${faceOf('cuo',1,'bigmon')}<h2>${LOOKS[n][0]}</h2><p class="center">${LOOKS[n][1]}</p><p class="center small">修復度到 ${C.LOOK[n-1]}% 了，這是你修好的。</p>${btn('close',UI.cont,'primary')}`)});return true}
 const acts={
  trip(){if(!begin())go('home')},swap(){S.trip=null;const o=want;save();if(!begin(o)&&begin({...o,kind:'free'}))toast(UI.toFree)},
  sub(a){choose('sub',a)},free(a){choose('free',a)},
@@ -152,7 +155,7 @@ const acts={
  buy(){if(C.buyLand(S)){land=S.lands.length;save();go('base');toast('新的地開好了')}},
  script(){heard=true;if(voice())hint=true;learned('listen');go('quiz')},
  pick(a){if(last||!S.trip)return;const it=S.trip.items[S.trip.i],ty=bank.points[it.pid].variants[it.v].type;last={...C.answer(S,bank,+a,{hint,day:today(),sec:(Date.now()-t0)/1e3}),choice:+a};learned('pick');if(bank.points[it.pid].variants[it.v].listen)learned('listen');if(ty==='catch')learned('catch');save();go('quiz');last.up?levelUp(bank.points[it.pid].topic,last.was,last.up):sound(last.ok?'right':'wrong');const n=$('[data-act=next]');n?.focus({preventScroll:true});n?.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
- next(){last=null;hint=heard=false;t0=Date.now();globalThis.speechSynthesis?.cancel();if(C.tripDone(S)){res=C.finishTrip(S,today());save();go('result');newBuddy()||askGoal()}else go('quiz')},
+ next(){last=null;hint=heard=false;t0=Date.now();globalThis.speechSynthesis?.cancel();if(C.tripDone(S)){res=C.finishTrip(S,today());save();go('result');newBuddy()||newLook()||askGoal()}else go('quiz')},
  hint(){hint=true;go('quiz');toast(UI.hintNote)},
  flag(){const it=S.trip?.items[S.trip.i-1];if(!it)return;const k=it.pid+'#'+it.v;if(!S.flags.includes(k))S.flags.push(k);save();$('[data-act=flag]').textContent=UI.flagged},
  speak(){const it=S.trip.items[S.trip.i-(last?1:0)],q=bank.points[it.pid].variants[it.v];if(!('speechSynthesis'in window)||(q.listen&&!voice())){if(q.listen&&!last){heard=true;go('quiz')}return toast(UI.noVoice)}
@@ -161,7 +164,7 @@ const acts={
  home(){closeModal();pv=null;if(screen==='result')learned('install');last=null;hint=false;go('home')},
  askhome(){openModal(`<h2>回主畫面？</h2><p class="center">打到一半的進度會留著，等等可以接著打。</p>${btn('home',UI.home,'primary')}${btn('close',UI.cont)}`)},
  album(){go('album')},base(){if(screen==='result')learned('install');land=0;baseMode='tile';go('base')},settings,pause,how,load:loadBox,close:closeModal,mon:monCard,
- tile(a){tile=+a;go('base')},
+ tile(a){const y=scrollY;tile=+a;go('base');scrollTo(0,y)},tset(a){const y=scrollY;tset=+a;go('base');scrollTo(0,y);app.querySelector(`.set[data-arg="${a}"]`)?.focus({preventScroll:true})},
  place(a){const y=scrollY,l=C.landOf(S,land),gx=$('.guests')?.scrollLeft||0,redo=()=>{save();go('base');scrollTo(0,y);if($('.guests'))$('.guests').scrollLeft=gx;app.querySelector(`.cell[data-arg="${a}"]`)?.focus({preventScroll:true})};
   if(baseMode==='mon'){if(C.settle(S,bank,+a,guest,land)){learned('settle');return redo()}return toast(guest?'要放在有方塊的格子上':'先點一隻怪物')}
   if(C.place(S,bank,+a,l.base[+a]===tile?-1:tile,land)){if(tile>=0)learned('place');redo()}else if(tile>=0&&S.blocks<1)toast('方塊用完了，再打一趟就有')},
@@ -181,4 +184,4 @@ const voice=()=>'speechSynthesis'in window&&speechSynthesis.getVoices().some(v=>
 go('home');if(!storageOk)toast(UI.noSave);navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // 閒下來才把其他怪物圖抓進快取，斷網也看得到
-addEventListener('load',()=>setTimeout(async()=>{if(navigator.connection?.saveData)return;for(const n of ['tiles','icons2',...new Set(bank.topics.map(t=>t.sheet)),...ORDER.slice(1).map(b=>'buddy-'+b),...Object.keys(C.ISLE).map(k=>'isle-'+k)])await new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=`img/${n}.webp`})},1500));
+addEventListener('load',()=>setTimeout(async()=>{if(navigator.connection?.saveData)return;for(const n of ['tiles','tiles2','tiles3','icons2','bot2','bot3','bot4',...new Set(bank.topics.map(t=>t.sheet)),...ORDER.slice(1).map(b=>'buddy-'+b),...Object.keys(C.ISLE).map(k=>'isle-'+k)])await new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=`img/${n}.webp`})},1500));

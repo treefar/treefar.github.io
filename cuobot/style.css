@@ -1,5 +1,5 @@
 /* 介面底圖全部來自生圖素材，這裡只管排版、切圖與文字 */
-@font-face{font-family:TC;src:url(font.woff2?v=8) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:TC;src:url(font.woff2?v=9) format('woff2');font-weight:700;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#1E2440;-webkit-text-size-adjust:100%}
 body{min-height:100dvh;color:#1E2440;font:700 17px/1.55 TC,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
@@ -42,8 +42,8 @@ header{display:flex;align-items:center;gap:10px}header h1{flex:1}header .tag:fir
 /* 圖鑑 */
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.card{border-style:solid;border-width:22px;border-image:url(img/panel.png) 76 fill/22px stretch;display:flex;flex-direction:column;align-items:center;min-width:0}.card .mon{width:min(100%,112px)}.card small{font-size:13px}
 /* 基地 */
-.world{display:grid;grid-template-columns:repeat(8,1fr);align-self:center;width:min(100%,52dvh)}.cell,.swatch{aspect-ratio:1;background-size:400% 400%;min-width:0}.cell{outline:1px dashed #ffffff70;outline-offset:-1px}.cell[style*="url"]{outline:0}
-.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.swatch{display:grid;place-items:center}.swatch:disabled{filter:grayscale(1) brightness(.6)}.swatch .ico{width:80%;height:auto;aspect-ratio:1}.swatch.on{outline:3px solid #D9480F;outline-offset:1px}
+.world{display:grid;grid-template-columns:repeat(8,1fr);align-self:center;width:min(100%,52dvh)}.cell,.swatch,.tile{aspect-ratio:1;background-size:400% 400%;min-width:0}.cell{outline:1px dashed #ffffff70;outline-offset:-1px}.cell[style*="url"]{outline:0}
+.sets{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.set{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:4px 0;font-size:14px}.set small{font-size:14px}.set .tile{width:34px}.set.on{outline:3px solid #D9480F;outline-offset:-1px}.got{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}.got .tile{width:34px}.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.swatch{display:grid;place-items:center}.swatch:disabled{filter:grayscale(1) brightness(.6)}.swatch .ico{width:80%;height:auto;aspect-ratio:1}.swatch.on{outline:3px solid #D9480F;outline-offset:1px}
 .home .stageArea{min-height:0}@media(max-height:900px){.home .logo{width:min(62%,240px)}.home .stageArea .bot{width:min(50vw,210px,28dvh)}.home .btn{min-height:56px}}@media(max-height:700px){.home .logo{width:min(40%,150px)}.home .stageArea .bot{width:min(36vw,18dvh)}.home .big{font-size:16px}.home{gap:6px}.home .btn{min-height:50px;border-width:13px 28px;border-image-width:13px 28px}}@media(max-height:600px){.home .logo{width:min(32%,110px)}.home .stageArea .bot{width:15dvh}}
 sub,sup{font-size:.72em;line-height:0}
 /* 手寫題 */.step{line-height:1.6;font-size:17px}.unit>.ico{flex:none}
