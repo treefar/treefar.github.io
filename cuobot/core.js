@@ -42,9 +42,11 @@ export function clean(raw,bank){ // 壞掉的欄位當沒有，遊戲照樣打�
 }
 // 手寫題是自己評的，所以方塊只看有沒有寫完，每題第一次給，不看分數
 export function logLong(s,id,score,day){const old=s.long[id];s.long[id]={n:(old?.n||0)+1,best:Math.max(old?.best||0,score),day};if(old)return 0;s.blocks+=REWARD.long;return REWARD.long}
+// 每題難度 1 簡單、2 普通、3 難（content/level.json）
+export const lv=q=>q.lv||2;
 export function makeBank(units){
   const points={},topics=[];
-  for(const u of units){topics.push({...u,points:u.points.map(p=>p.id)});for(const p of u.points)points[p.id]={...p,topic:u.id,tab:u.tab}}
+  for(const u of units){topics.push({...u,points:u.points.map(p=>p.id)});for(const p of u.points)points[p.id]={...p,topic:u.id,tab:u.tab,low:Math.min(...p.variants.map(lv))}}
   topics.sort((a,b)=>a.sem-b.sem); // 清單一律照學期排
   return {points,topics,ids:Object.keys(points)};
 }
@@ -52,17 +54,23 @@ const started=(s,t)=>t.points.filter(id=>s.points[id]).length;
 export const isOpen=(s,t,day)=>day>=SEM_DAY[t.sem]||s.open.includes(t.id)||started(s,t)>0;
 export const openTopics=(s,bank,day,tab)=>bank.topics.filter(t=>(!tab||t.tab===tab)&&isOpen(s,t,day));
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function interleave(ids,bank,r){ // 相鄰盡量不同科
+function interleave(ids,bank,r,last=''){ // 相鄰盡量不同科
   const g={};for(const id of shuffle(ids,r))(g[bank.points[id].tab]??=[]).push(id);
-  const out=[];let last='';while(out.length<ids.length){const ks=Object.keys(g).filter(k=>g[k].length);const c=ks.filter(k=>k!==last);const k=(c.length?c:ks).sort((a,b)=>g[b].length-g[a].length)[0];out.push(g[k].pop());last=k}return out;
+  const out=[];while(out.length<ids.length){const ks=Object.keys(g).filter(k=>g[k].length);const c=ks.filter(k=>k!==last);const k=(c.length?c:ks).sort((a,b)=>g[b].length-g[a].length)[0];out.push(g[k].pop());last=k}return out;
 }
-const pickVariant=(p,r)=>{const u=p?.used||[0,0,0],m=Math.min(...u),c=[0,1,2].filter(i=>u[i]===m);return c[Math.floor(r()*c.length)]};
+// 同一個知識點三題怎麼挑：第一次見、或上次答錯，出最簡單的；還沒收服前先避開難題；其餘挑最久沒出的，一樣久就先簡單
+const pickVariant=(p,r,vs)=>{const u=p?.used||[0,0,0],low=Math.min(...vs.map(lv));let c=[0,1,2];
+  if(!p||p.miss>0)c=c.filter(i=>lv(vs[i])===low);else if(p.step<2){const e=c.filter(i=>lv(vs[i])<3);if(e.length>1)c=e}
+  const m=Math.min(...c.map(i=>u[i]));c=c.filter(i=>u[i]===m);const l=Math.min(...c.map(i=>lv(vs[i])));c=c.filter(i=>lv(vs[i])===l);return c[Math.floor(r()*c.length)]};
+// 一趟的順序由淺入深：同樣難度，學過的排在新的前面
+const ramp=(s,bank,items,r)=>{const g={};for(const x of items){const k=lv(bank.points[x[0]].variants[x[1]])*2+(s.points[x[0]]?0:1);(g[k]??=[]).push(x)}
+  const out=[];for(const k of Object.keys(g).sort((a,b)=>a-b)){const a=g[k];for(const id of interleave(a.map(x=>x[0]),bank,r,out.length?bank.points[out.at(-1)[0]].tab:''))out.push(a.splice(a.findIndex(x=>x[0]===id),1)[0])}return out};
 // 第一趟：先兩題一般題暖身，第三題讓阿錯講錯（有抓錯題才用）
-const firstVariant=(p,n)=>Math.max(0,p.variants.findIndex(q=>q.type===(n===2&&p.variants.some(x=>x.type==='catch')?'catch':'pick')));
+const firstVariant=(p,n)=>{const want=n===2&&p.variants.some(x=>x.type==='catch')?'catch':'pick',c=[0,1,2].filter(i=>p.variants[i].type===want).sort((a,b)=>lv(p.variants[a])-lv(p.variants[b]));return c[0]??0};
 // 新知識點：每次從「開始得最少的科」拿，同一科一個單元出完才換下一個
 function newOrder(s,bank,day,max,scope){
   const q=TABS.map(tab=>{const ts=openTopics(s,bank,day,tab);const all=ts.flatMap(t=>t.points),use=scope?ts.filter(scope):ts;
-    const left=[...use].sort((a,b)=>(started(s,b)>0)-(started(s,a)>0)||a.sem-b.sem).flatMap(t=>t.points.filter(id=>!s.points[id]));
+    const left=[...use].sort((a,b)=>(started(s,b)>0)-(started(s,a)>0)||a.sem-b.sem).flatMap(t=>t.points.filter(id=>!s.points[id]).sort((a,b)=>bank.points[a].low-bank.points[b].low)); // 同一單元先教有簡單題的
     return {n:all.filter(id=>s.points[id]).length,all:all.length,left}}).filter(x=>x.left.length);
   const out=[];while(out.length<max){const c=q.filter(x=>x.left.length).sort((a,b)=>a.n/a.all-b.n/b.all)[0];if(!c)break;out.push(c.left.shift());c.n++}return out}
 const used=(c,day)=>c.day===day?c.n:0;
@@ -84,18 +92,18 @@ export const canTrip=(s,day)=>!!s.trip||canMain(s,day);
 export function startTrip(s,bank,day,r=Math.random,{kind='main',tab='',unit=''}={}){
   if(s.trip)return s.trip;
   const mk=(items,x={})=>{if(!items.length)return null;s.trip={items:items.map(([pid,v,mode])=>({pid,v,order:shuffle([0,1,2,3],r),mode})),i:0,log:[],gain:0,day,kind,tab:tab||(unit?bank.topics.find(t=>t.id===unit).tab:''),unit,planned:items.length,...x};return s.trip};
-  const pv=id=>pickVariant(s.points[id],r),oldest=(a,b)=>Math.max(...s.points[a].used)-Math.max(...s.points[b].used);
+  const pv=id=>pickVariant(s.points[id],r,bank.points[id].variants),oldest=(a,b)=>Math.max(...s.points[a].used)-Math.max(...s.points[b].used);
   if(kind!=='main'){
     if(kind==='sub'&&!subsLeft(s,day))return null;
     const scope=t=>unit?t.id===unit:t.tab===tab,ts=openTopics(s,bank,day).filter(scope),ids=ts.flatMap(t=>t.points),subj=ts[0]?.tab;
     if(kind==='free'){const all=shuffle(ids.flatMap(id=>[0,1,2].map(v=>[id,v,'practice'])),r),out=[];
-      for(let pass=0;pass<3&&out.length<10;pass++)for(const q of all)if(out.length<10&&!out.includes(q)&&out.filter(o=>o[0]===q[0]).length<=pass)out.push(q);return mk(out)}
+      for(let pass=0;pass<3&&out.length<10;pass++)for(const q of all)if(out.length<10&&!out.includes(q)&&out.filter(o=>o[0]===q[0]).length<=pass)out.push(q);return mk(ramp(s,bank,out,r))}
     const due=ids.filter(id=>s.points[id]?.due<=day).sort((a,b)=>s.points[a].due-s.points[b].due).slice(0,SUB_SIZE);
     const news=!subj||tooFar(s,bank,day,subj)?[]:newOrder(s,bank,day,Math.min(SUB_NEW,newsLeft(s,day),SUB_SIZE-due.length),scope);
-    const rest=ids.filter(id=>s.points[id]&&!due.includes(id)).sort(oldest),out=[...due.map(id=>[id,pv(id),'srs']),...news.map(id=>[id,firstVariant(bank.points[id],0),'srs'])];
+    const rest=ids.filter(id=>s.points[id]&&!due.includes(id)).sort(oldest),out=[...due.map(id=>[id,pv(id),'srs']),...news.map(id=>[id,pv(id),'srs'])];
     for(const id of rest)if(out.length<SUB_SIZE)out.push([id,pv(id),'practice']);
-    for(const v of [0,1,2])for(const id of news)if(out.length<SUB_SIZE&&!out.some(o=>o[0]===id&&o[1]===v))out.push([id,v,'practice']); // 新單元題數不夠，就拿同一點的另外兩題練手感
-    return mk(out)}
+    for(const [id,v] of news.flatMap(id=>[0,1,2].map(v=>[id,v])).sort((a,b)=>lv(bank.points[a[0]].variants[a[1]])-lv(bank.points[b[0]].variants[b[1]])))if(out.length<SUB_SIZE&&!out.some(o=>o[0]===id&&o[1]===v))out.push([id,v,'practice']); // 新單元題數不夠，就拿同一點的另外兩題練手感
+    return mk(ramp(s,bank,out,r))}
   if(!canMain(s,day))return null;
   const first=s.days.length===0, gap=s.lastDay?day-s.lastDay:0, back=gap>=4&&!first;
   const due=()=>Object.entries(s.points).filter(([,p])=>p.due<=day);
@@ -108,8 +116,8 @@ export function startTrip(s,bank,day,r=Math.random,{kind='main',tab='',unit=''}=
     const news=newOrder(s,bank,day,Math.min(want,newsLeft(s,day)));srs=d.slice(0,size-news.length).concat(news)}
   const have=new Set(srs),fill=Object.keys(s.points).filter(id=>!have.has(id)).sort(oldest).slice(0,Math.max(0,size-srs.length));
   const modes=new Map([...srs.map(x=>[x,'srs']),...fill.map(x=>[x,'practice'])]);
-  const order=first&&!fill.length?srs:interleave([...modes.keys()],bank,r);
-  return mk(order.map((pid,n)=>[pid,first&&!fill.length?firstVariant(bank.points[pid],n):pv(pid),modes.get(pid)]));
+  if(first&&!fill.length)return mk(srs.sort((a,b)=>bank.points[a].low-bank.points[b].low).map((pid,n)=>[pid,firstVariant(bank.points[pid],n),modes.get(pid)]));
+  return mk(ramp(s,bank,[...modes.keys()].map(pid=>[pid,pv(pid),modes.get(pid)]),r));
 }
 export function answer(s,bank,choice,{hint=false,day,r=Math.random}){
   const t=s.trip,it=t.items[t.i],q=bank.points[it.pid].variants[it.v],ok=it.order[choice]===q.a;

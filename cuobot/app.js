@@ -1,4 +1,4 @@
-import * as C from './core.js?v=5';import {TAB,SEM,SEM_LONG,STAGE,TILES,L,UI} from './lines.js?v=5';import {BUDDIES,ORDER} from './buddies.js?v=5';import {UNITS} from './data.js?v=5';import {LONG,WCHECK} from './long.js?v=5';
+import * as C from './core.js?v=6';import {TAB,SEM,SEM_LONG,STAGE,TILES,L,UI} from './lines.js?v=6';import {BUDDIES,ORDER} from './buddies.js?v=6';import {UNITS} from './data.js?v=6';import {LONG,WCHECK} from './long.js?v=6';
 const bank=C.makeBank(UNITS),TOPIC=Object.fromEntries(bank.topics.map(t=>[t.id,t])),$=s=>document.querySelector(s),app=$('#app'),modal=$('#modal');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SU='⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻',SD='₀₁₂₃₄₅₆₇₈₉',rich=s=>esc(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g,x=>`<sup>${[...x].map(c=>'0123456789+−'[SU.indexOf(c)]).join('')}</sup>`).replace(/[₀-₉]+/g,x=>`<sub>${[...x].map(c=>SD.indexOf(c)).join('')}</sub>`); // 字型沒有小字的上標下標，改用排版做
