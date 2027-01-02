@@ -18,7 +18,7 @@ export const KEY='cuobot.save.v1';
 // 凌晨四點才算換日，熬夜寫的算前一天
 export const dayOf=(t=Date.now())=>{const d=new Date(t-4*3600e3);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 export const weekOf=day=>Math.floor((day+3)/7); // 週一開始
-export const fresh=()=>({v:1,points:{},blocks:REWARD.start,base:Array(GRID_W*GRID_H).fill(-1),days:[],weeksPaid:[],trip:null,tripsToday:{day:0,n:0},lastDay:0,trips:0,quiet:false,seen:{},flags:[],long:{},open:[],buddy:'cuo',met:[],subs:{day:0,n:0},news:{day:0,n:0},bounty:{day:0,tab:''},deco:Array(GRID_W*GRID_H).fill(''),lands:[],hist:{},goal:'',scene:'',landScene:['','','','']});
+export const fresh=()=>({v:1,points:{},blocks:REWARD.start,base:Array(GRID_W*GRID_H).fill(-1),days:[],weeksPaid:[],trip:null,tripsToday:{day:0,n:0},lastDay:0,trips:0,quiet:false,mute:false,seen:{},flags:[],long:{},open:[],buddy:'cuo',met:[],subs:{day:0,n:0},news:{day:0,n:0},bounty:{day:0,tab:''},deco:Array(GRID_W*GRID_H).fill(''),lands:[],hist:{},goal:'',scene:'',landScene:['','','','']});
 const int=(x,lo,hi)=>Number.isInteger(x)&&x>=lo&&x<=hi;
 export function clean(raw,bank){ // 壞掉的欄位當沒有，遊戲照樣打得開
   const s=fresh(); if(!raw||typeof raw!=='object'||raw.v!==1)return null;
@@ -40,7 +40,7 @@ export function clean(raw,bank){ // 壞掉的欄位當沒有，遊戲照樣打�
   for(const k of ['days','weeksPaid'])if(Array.isArray(raw[k]))s[k]=[...new Set(raw[k].filter(x=>int(x,0,1e6)))].sort((a,b)=>a-b);
   if(int(raw.tripsToday?.day,0,1e6)&&int(raw.tripsToday?.n,0,99))s.tripsToday={day:raw.tripsToday.day,n:raw.tripsToday.n};
   if(int(raw.lastDay,0,1e6))s.lastDay=raw.lastDay; if(int(raw.trips,0,1e6))s.trips=raw.trips;
-  s.quiet=raw.quiet===true; if(raw.seen&&typeof raw.seen==='object')for(const k of Object.keys(raw.seen))if(raw.seen[k]===true)s.seen[k]=true;
+  s.quiet=raw.quiet===true;s.mute=raw.mute===true; if(raw.seen&&typeof raw.seen==='object')for(const k of Object.keys(raw.seen))if(raw.seen[k]===true)s.seen[k]=true;
   if(Array.isArray(raw.flags))s.flags=raw.flags.filter(f=>typeof f==='string'&&/^[a-z]+-\d{1,2}-\d#[0-2]$/.test(f)).slice(0,200);
   const t=raw.trip; if(t&&Array.isArray(t.items)&&t.items.length&&int(t.i,0,t.items.length)&&t.items.every(it=>bank.points[it?.pid]&&int(it.v,0,2)&&Array.isArray(it.order)&&[...it.order].sort().join()==='0,1,2,3'))
     s.trip={items:t.items.map(it=>({pid:it.pid,v:it.v,order:it.order,mode:['srs','practice','retry'].includes(it.mode)?it.mode:'practice'})),i:t.i,log:Array.isArray(t.log)?t.log.filter(l=>bank.points[l?.pid]&&typeof l.ok==='boolean'):[],gain:int(t.gain,0,1e5)?t.gain:0,day:int(t.day,0,1e6)?t.day:0,kind:['main','sub','free'].includes(t.kind)?t.kind:'main',tab:TABS.includes(t.tab)?t.tab:'',unit:ids.has(t.unit)?t.unit:'',planned:int(t.planned,1,20)?t.planned:t.items.length};
@@ -146,7 +146,7 @@ export function answer(s,bank,choice,{hint=false,day,r=Math.random,sec=0}){
     t.log.push({pid:it.pid,ok,mode:it.mode});t.i++;return {ok,correct:it.order.indexOf(q.a),q,ups:[],gain:0,mode:it.mode}}
   const p=old||{step:0,best:0,due:day+1,miss:0,used:[0,0,0]};p.used=[...p.used];p.used[it.v]=day;if(!old)s.news={day,n:used(s.news,day)+1};
   if(it.mode!=='retry'){p.n=(p.n||0)+1;p.bad=(p.bad||0)+(ok?0:1)}
-  const before=p.best,stubborn=p.miss>=3;
+  const tp=bank.topics.find(x=>x.id===bank.points[it.pid].topic),was=monster(s,tp).stage;const before=p.best,stubborn=p.miss>=3;
   if(it.mode==='retry'){if(ok){p.best=Math.max(p.best,1);p.step=Math.max(p.step,1)}}
   else if(it.mode==='practice'){if(!ok)p.due=Math.min(p.due,day+1)} // 還沒到期：答對不加階，答錯明天再考
   else if(ok){p.miss=0;
@@ -157,8 +157,9 @@ export function answer(s,bank,choice,{hint=false,day,r=Math.random,sec=0}){
   if(!ok&&it.mode!=='retry')t.items.push(again(s,t,it,vs,r));
   let gain=0;const ups=[];for(const [k,n] of Object.entries(TIER))if(before<n&&p.best>=n){gain+=REWARD[k];ups.push(k)}
   if(t.kind==='sub'&&t.tab===s.bounty.tab&&s.bounty.day===day)gain*=2;
-  s.blocks+=gain;t.gain+=gain;t.log.push({pid:it.pid,ok,mode:it.mode});t.i++;
-  return {ok,correct:it.order.indexOf(q.a),q,ups,gain,mode:it.mode};
+  const now=monster(s,tp).stage,up=now>was&&now>=2?now:0; // 怪物真的升級才算：2 收服、3 進化、4 終極
+  s.blocks+=gain;t.gain+=gain;t.log.push({pid:it.pid,ok,mode:it.mode,...(up?{up}:{})});t.i++;
+  return {ok,correct:it.order.indexOf(q.a),q,ups,up,was,gain,mode:it.mode};
 }
 export const tripDone=s=>!!s.trip&&s.trip.i>=s.trip.items.length;
 export function finishTrip(s,day){
@@ -169,7 +170,7 @@ export function finishTrip(s,day){
   else if(t.kind==='sub')s.subs={day,n:used(s.subs,day)+1};
   s.blocks+=end+week;s.trips++;if(t.kind!=='free')s.lastDay=day;s.trip=null;
   const done=t.log.filter(l=>l.mode!=='retry');
-  return {kind:t.kind,tab:t.tab,unit:t.unit,bounty,gain:t.gain+end+week,week,right:done.filter(l=>l.ok).length,total:done.length,pids:[...new Set(t.log.map(l=>l.pid))]};
+  return {kind:t.kind,tab:t.tab,unit:t.unit,bounty,gain:t.gain+end+week,week,right:done.filter(l=>l.ok).length,total:done.length,pids:[...new Set(t.log.map(l=>l.pid))],up:t.log.filter(l=>int(l.up,2,4)).map(l=>[l.pid,l.up])};
 }
 export const daysThisWeek=(s,day)=>s.days.filter(d=>weekOf(d)===weekOf(day)).length;
 export const safeDay=(s,day)=>Math.max(day,s.lastDay||0); // 手機時間被往回調也不會亂
@@ -182,6 +183,9 @@ export function report(s,bank,day,span=30){
 // 怪物型態：0 沒遇見、1 遇見、2 收服、3 進化、4 終極
 export function monster(s,topic){const b=topic.points.map(id=>s.points[id]?.best||0),n=k=>b.filter(x=>x>=k).length;
   const stage=n(6)===b.length?4:n(4)>=b.length-1?3:n(2)>=2?2:n(1)>=1?1:0;return {stage,pips:b.map(x=>x>=6?4:x>=4?3:x>=2?2:x>=1?1:0)}}
+// 離下一階段還差幾個知識點
+export const need=(s,topic)=>{const {stage,pips}=monster(s,topic),n=k=>pips.filter(x=>x>=k).length;return [2-n(2),2-n(2),pips.length-1-n(3),pips.length-n(4),0][stage]};
+export const nearest=(s,bank)=>bank.topics.map(t=>({t,stage:monster(s,t).stage,n:need(s,t)})).filter(x=>x.stage>0&&x.stage<4).sort((a,b)=>a.n-b.n||a.stage-b.stage)[0]||null;
 // 修復度的分母只算已開放的範圍
 export const repair=(s,bank,day)=>{const ids=openTopics(s,bank,day).flatMap(t=>t.points);return Math.ceil(100*ids.reduce((a,id)=>a+Math.min(s.points[id]?.best||0,4),0)/(ids.length*4))};
 export const caught=(s,bank,tabs)=>bank.topics.filter(t=>(!tabs||tabs.includes(t.tab))&&monster(s,t).stage>=2).length;
