@@ -212,5 +212,13 @@ export function settle(s,bank,cell,id,n=0){ // 收服的怪物站到有方塊的
   if(!t||monster(s,t).stage<2||l.base[cell]<0)return false;
   for(const x of [s,...s.lands])x.deco=x.deco.map(d=>d===id?'':d);l.deco[cell]=id;return true}
 const sum=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
+export function merge(a,b,bank){a=clean(a,bank)||fresh();b=clean(b,bank)||fresh();const [x,y]=b.trips>a.trips?[b,a]:[a,b],s=structuredClone(x),w=p=>[p.n||0,p.best,p.due],more=(p,q)=>{const i=w(p),j=w(q),k=i.findIndex((v,n)=>v!==j[n]);return k>=0&&i[k]>j[k]},sum=h=>Object.values(h.t).reduce((n,v)=>n+v[1],0);
+  for(const [id,q] of Object.entries(y.points)){const p=s.points[id],g=!p||more(q,p)?q:p;s.points[id]={...g,best:Math.max(p?.best||0,q.best)}}
+  for(const [d,h] of Object.entries(y.hist))if(!s.hist[d]||sum(h)>sum(s.hist[d]))s.hist[d]=h;
+  for(const k of ['days','weeksPaid','open','met','flags'])s[k]=[...new Set([...s[k],...y[k]])];
+  for(const k of ['tripsToday','subs','news'])if(y[k].day>s[k].day||y[k].day===s[k].day&&y[k].n>s[k].n)s[k]=y[k];
+  for(const [id,q] of Object.entries(y.long))if(!s.long[id]||q.n>s.long[id].n)s.long[id]={...q,best:Math.max(q.best,s.long[id]?.best||0)};
+  s.seen={...y.seen,...s.seen};s.look=Math.max(s.look,y.look);s.lastDay=Math.max(s.lastDay,y.lastDay);return clean(s,bank)}
+export const isNew=s=>!s.trips&&!s.trip&&!Object.keys(s.points).length&&!Object.keys(s.long).length;
 export function exportCode(s){const b=btoa(unescape(encodeURIComponent(JSON.stringify(s))));return 'CUO1.'+sum(b)+'.'+b}
 export function importCode(code,bank){try{const [h,c,b]=code.replace(/\s/g,'').split('.');if(h!=='CUO1'||sum(b)!==c)return null;return clean(JSON.parse(decodeURIComponent(escape(atob(b)))),bank)}catch{return null}}
